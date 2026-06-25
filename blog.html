@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Fincan Kahve - Blog & Hikayeler</title>
+    <meta name="description" content="Kahve kültürü, barista tüyoları ve ilginç hikayeler. Bir fincan kahvenin arkasındaki dünya.">
+    <link rel="stylesheet" href="StyleSheet.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .blog-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .blog-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #81c784;
+            font-weight: 700;
+        }
+
+        .blog-header p {
+            color: #95a5a6;
+            font-size: 16px;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .blog-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: all 0.35s ease;
+            border: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .blog-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(129, 199, 132, 0.3);
+            border-color: #81c784;
+        }
+
+        .blog-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+
+        .blog-content {
+            padding: 25px;
+        }
+
+        .blog-date {
+            color: #81c784;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+        }
+
+        .blog-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ecf0f1;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .blog-excerpt {
+            color: #bdc3c7;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .read-more {
+            display: inline-block;
+            background: rgba(129, 199, 132, 0.15);
+            color: #81c784;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .read-more:hover {
+            background: rgba(129, 199, 132, 0.25);
+            border-color: #81c784;
+        }
+
+        /* Blog Modal */
+        .blog-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .blog-modal.active {
+            display: flex;
+        }
+
+        .blog-modal-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .blog-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #95a5a6;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .blog-modal-close:hover {
+            color: #81c784;
+            transform: scale(1.2);
+        }
+
+        .blog-modal-title {
+            color: #81c784;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-right: 40px;
+        }
+
+        .blog-modal-date {
+            color: #95a5a6;
+            font-size: 13px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .blog-modal-text {
+            color: #000000;
+            font-size: 15px;
+            line-height: 2;
+            white-space: pre-wrap;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .blog-header h2 {
+                font-size: 2rem;
+            }
+
+            .blog-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .blog-modal-content {
+                padding: 25px;
+                max-width: 95%;
+            }
+
+            .blog-modal-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Arka Plan Videosu -->
+    <video autoplay muted loop playsinline class="bg-video">
+        <source src="vecteezy_pouring-milk-into-a-cup-of-coffee-creating-a-swirling_65856236.mp4" type="video/mp4">
+        Tarayıcınız video etiketini desteklemiyor.
+    </video>
+
+    <header>
+        <h1>☕ Blog & Hikayeler</h1>
+        <nav aria-label="Ana navigasyon">
+            <ul>
+                <li><a href="index.html">Ana Sayfa</a></li>
+                <li><a href="menu.html">Menü</a></li>
+                <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                <li><a href="iletisim.html">İletişim</a></li>
+                <li class="dropdown">
+                    <button class="dropdown-btn">📌 DAHA FAZLA ▼</button>
+                    <div class="dropdown-content">
+                        <a href="blog.html">📚 Blog & Hikayeler</a>
+                        <a href="etkinlikler.html">🎉 Etkinlikler</a>
+                        <a href="galeri.html">🖼️ Galeri</a>
+                        <a href="loyalty.html">☕ Kahve Kartı</a>
+                        <a href="shop.html">🛍️ Shop</a>
+                    </div>
+                </li>
+                <li class="auth-item"><a href="giris.html" class="auth-link">Giriş / Üye Ol</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="blog-header">
+            <h2>Kahve Dünyasına Hoşgeldiniz ☕</h2>
+            <p style="color: #ffffff; font-size: 16px;">Kahve kültürü, barista tüyoları ve ilginç hikayeler</p>
+        </div>
+
+        <div class="blog-grid">
+            <!-- Blog Card 1 -->
+            <article class="blog-card">
+                <div class="blog-image">🌍</div>
+                <div class="blog-content">
+                    <div class="blog-date">10 Aralık 2025</div>
+                    <h3 class="blog-title">Kahve Kültürünün Tarihi</h3>
+                    <p class="blog-excerpt">Kahvenin 600 yıllık tarihini keşfedin. Etiyopya'dan Türkiye'ye, dünyanın en sevilen içeceğinin yolculuğu...</p>
+                    <a href="#" class="read-more">Devamını Oku</a>
+                    <div class="author">👤 Barista Ali | 5 dk okuma</div>
+                </div>
+            </article>
+
+            <!-- Blog Card 2 -->
+            <article class="blog-card">
+                <div class="blog-image">🎓</div>
+                <div class="blog-content">
+                    <div class="blog-date">8 Aralık 2025</div>
+                    <h3 class="blog-title">Mükemmel Kahve Hazırlama Sanatı</h3>
+                    <p class="blog-excerpt">Espresso, pour over, french press... Her yapım yöntemi için ipuçları. Evde barista gibi kahve yapın!</p>
+                    <a href="#" class="read-more">Devamını Oku</a>
+                    <div class="author">👤 Barista Ayşe | 8 dk okuma</div>
+                </div>
+            </article>
+
+            <!-- Blog Card 3 -->
+            <article class="blog-card">
+                <div class="blog-image">🌱</div>
+                <div class="blog-content">
+                    <div class="blog-date">5 Aralık 2025</div>
+                    <h3 class="blog-title">Sürdürülebilir Kahve Çiftlikleri</h3>
+                    <p class="blog-excerpt">Fair trade kahveleri ve organik tarım yöntemleri. Bir fincan kahvenin arkasındaki sürü hikayesi.</p>
+                    <a href="#" class="read-more">Devamını Oku</a>
+                    <div class="author">👤 Kahve Uzmanı Tarık | 6 dk okuma</div>
+                </div>
+            </article>
+
+            <!-- Blog Card 4 -->
+            <article class="blog-card">
+                <div class="blog-image">🏆</div>
+                <div class="blog-content">
+                    <div class="blog-date">3 Aralık 2025</div>
+                    <h3 class="blog-title">Türk Kahvesinin Şırlı Gelmiş Hikayesi</h3>
+                    <p class="blog-excerpt">Cezve, fincan ve kahve taneciğinin bile önemi var! Türk kahvesi geleneğinin hassasiyetleri...</p>
+                    <a href="#" class="read-more">Devamını Oku</a>
+                    <div class="author">👤 Barista Mehmet | 7 dk okuma</div>
+                </div>
+            </article>
+
+            <!-- Blog Card 5 -->
+            <article class="blog-card">
+                <div class="blog-image">💪</div>
+                <div class="blog-content">
+                    <div class="blog-date">1 Aralık 2025</div>
+                    <h3 class="blog-title">Kahvenin Sağlık Faydaları</h3>
+                    <p class="blog-excerpt">Araştırmalar ne diyor? Kahvenin antoksidanları, metabolizması hızlandırması ve daha fazlası...</p>
+                    <a href="#" class="read-more">Devamını Oku</a>
+                    <div class="author">👤 Beslenme Uzmanı Zeynep | 9 dk okuma</div>
+                </div>
+            </article>
+
+            <!-- Blog Card 6 -->
+            <article class="blog-card">
+                <div class="blog-image">🎨</div>
+                <div class="blog-content">
+                    <div class="blog-date">28 Kasım 2025</div>
+                    <h3 class="blog-title">Latte Art Mastery: Profesyonel İpuçları</h3>
+                    <p class="blog-excerpt">Kahvemizin üstüne yapılan sanat. Kalp, yaprak ve daha ileri tasarımlar nasıl yapılır?</p>
+                    <a href="#" class="read-more">Devamını Oku</a>
+                    <div class="author">👤 Barista Cemre | 5 dk okuma</div>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- Blog Detail Modal -->
+    <div id="blogModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 15px; max-width: 700px; width: 90%; max-height: 90vh; overflow-y: auto; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+            <button onclick="closeBlogModal()" style="float: right; background: none; border: none; font-size: 28px; cursor: pointer; color: #546e7a;">×</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-top">
+        </div>
+        <p>© 2025 Bir Fincan Hikaye | Kahveyle Kalın ☕</p>
+    </footer>
+
+    <script>
+        const blogArticles = {
+            1: {
+                title: "Kahve Kültürünün Tarihi",
+                date: "10 Aralık 2025",
+                author: "Barista Ali",
+                emoji: "🌍",
+                excerpt: "Kahvenin 600 yıllık tarihini keşfedin. Etiyopya'dan Türkiye'ye, dünyanın en sevilen içeceğinin yolculuğu...",
+                content: `
+                    <h2 style="color: #2f3e46; margin-bottom: 20px;">☕ Kahve Kültürünün Tarihi</h2>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kahvenin hikayesi sadece bir içecek hakkında değil - bu, medeniyetlerin, kültürlerin ve insanların buluşma noktasının hikayesidir. 
+                        Kahvenin kökenleri 9. yüzyıla kadar dayanan Etiyopya'daki efsanelere uzanır.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Etiyopya'da Başlangıç</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Efsaneye göre, bir keçi çobanı isminde Kaldi, keçilerinin kahve ağacının meyvelerini yediğinde çok enerjik hale geldiğini gördü. 
+                        Bu keşif, insanlığın kahvesiyle tanışmasının başlangıcıydı.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Osmanlı Döneminde Altın Çağ</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        16. yüzyılda, kahve Osmanlı İmparatorluğu'na ulaştığında, sadece bir içecek değil, bir yaşam felsefesi haline geldi. 
+                        Kahvehane: müziğin, edebiyatın, siyasetin ve sosyal hayatın merkeziydi. Osmanlı kahvehane kültürü, dünyanın ilk "sosyal ağı" olarak 
+                        görülmektedir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Günümüze Ulaşan Gelenek</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Bugün, kahve dünyanın en çok tüketilen içeceklerinden biridir. Ancak Türk kahvesi, Etiyopya kahvesi ya da İtalyan espressosunun 
+                        her biri, geçmişteki kültürlerin ve geleneklerin bir parçasını taşır. Bir fincan kahveyi içmek, aslında bin yıllık tarihi içmektir.
+                    </p>
+                    <p style="color: #81c784; font-style: italic; margin-top: 30px; font-weight: 700;">
+                        "Kahve, sadece kahve değildir. Kahve, hikayedir." - Bir Fincan Hikaye
+                    </p>
+                `
+            },
+            2: {
+                title: "Mükemmel Kahve Hazırlama Sanatı",
+                date: "8 Aralık 2025",
+                author: "Barista Ayşe",
+                emoji: "🎓",
+                excerpt: "Espresso, pour over, french press... Her yapım yöntemi için ipuçları. Evde barista gibi kahve yapın!",
+                content: `
+                    <h2 style="color: #2f3e46; margin-bottom: 20px;">🎓 Mükemmel Kahve Hazırlama Sanatı</h2>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Mükemmel bir kahve hazırlamak, sanattan bilime varan bir karışımdır. Sıcaklık, su kalitesi, kahve taneciği boyutu ve 
+                        ekstraksyon süresi - hepsi önemlidir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">1. Espresso - Çok Hızlı, Çok İntens</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        <strong>Sürü:</strong> 25-30 saniye<br>
+                        <strong>Sıcaklık:</strong> 90-96°C<br>
+                        <strong>Taş boyutu:</strong> İnce<br>
+                        <strong>İpucu:</strong> Espresso makinesi temizliğini ihmal etmeyin! Kahvenin kalitesinin yarısı makine temizliğidir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">2. Pour Over - Kontrollü Zarafet</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        <strong>Sürü:</strong> 3-4 dakika<br>
+                        <strong>Sıcaklık:</strong> 85-90°C<br>
+                        <strong>Taş boyutu:</strong> Orta<br>
+                        <strong>İpucu:</strong> Yavaş ve sabit bir şekilde su dökün. Sabır kahvenin anahtarıdır!
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">3. French Press - Zengin ve Dolu</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        <strong>Sürü:</strong> 4-5 dakika<br>
+                        <strong>Sıcaklık:</strong> 85-88°C<br>
+                        <strong>Taş boyutu:</strong> Kaba<br>
+                        <strong>İpucu:</strong> Kaliteli bir french press, yatırım değerdir. Kahvenin tuzu ve yağları korunur.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Genel İpuçları</h3>
+                    <ul style="color: #546e7a; line-height: 1.8; margin-left: 20px;">
+                        <li>✓ Taze kavranmış kahve çekirdekleri kullanın (2-4 hafta içinde)</li>
+                        <li>✓ Kahveyi hemen öncesinde öğütün</li>
+                        <li>✓ Filtrelenmiş su kullanın</li>
+                        <li>✓ Ölçekle orantı hesaplayın (1:16 kahve-su oranı ideal)</li>
+                        <li>✓ Aynı şekilde kavranmış kahveler eksperiment yapın</li>
+                    </ul>
+                `
+            },
+            3: {
+                title: "Sürdürülebilir Kahve Çiftlikleri",
+                date: "5 Aralık 2025",
+                author: "Kahve Uzmanı Tarık",
+                emoji: "🌱",
+                excerpt: "Fair trade kahveleri ve organik tarım yöntemleri. Bir fincan kahvenin arkasındaki sürü hikayesi.",
+                content: `
+                    <h2 style="color: #2f3e46; margin-bottom: 20px;">🌱 Sürdürülebilir Kahve Çiftlikleri</h2>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kahvenin büyük bir kısmı Etiyopya, Kolombiya, Vietnam, Honduras ve Uganda gibi gelişmekte olan ülkelerde üretilir. 
+                        Maalesef, çoğu kahve çiftçisi haksız ücretler alır. Fair Trade sistemi, bu sorunu çözmek için kurulmuştur.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Fair Trade Nedir?</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Fair Trade, çiftçilere adil fiyat verme, güvenli çalışma koşulları sağlama ve çocuk işçiliği yasaklama üzerine kurulu bir harekettir. 
+                        Fair Trade sertifikalı kahveler, çiftçilerin yaşam kalitesini artırır.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Organik Kahve</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Organik kahve, sentetik pestisit veya gübre kullanılmadan yetiştirilir. Bu, sadece sağlık için değil, toprak ve ormanlar için de iyidir. 
+                        Organik kahve çiftlikleri, biyolojik çeşitliliği korur ve karbon ayak izini azaltır.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Şadowgrow (Gölge Kahve)</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Gölge kahve, doğal ağaçların altında yetiştirilir. Bu yöntem, orman ekosistemini korur ve kuşların ve hayvanların yaşaması için alan sağlar. 
+                        Aynı zamanda, daha yavaş büyüyen kahve çekirdekleri daha karmaşık aromalar kazanır.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Sosyal Sorumluluk</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Bir fincan kahveyi seçerken, sadece tadının değil, hikayesinin de dikkate alınması gerekir. Etiyopya'daki bir aile, Fair Trade kahvenin 
+                        yüksek fiyatı sayesinde çocuğunu okula gönderebilir. Bu, gerçek değişimdir.
+                    </p>
+                `
+            },
+            4: {
+                title: "Türk Kahvesinin Şırlı Gelmiş Hikayesi",
+                date: "3 Aralık 2025",
+                author: "Barista Mehmet",
+                emoji: "🏆",
+                excerpt: "Cezve, fincan ve kahve taneciğinin bile önemi var! Türk kahvesi geleneğinin hassasiyetleri...",
+                content: `
+                    <h2 style="color: #2f3e46; margin-bottom: 20px;">🏆 Türk Kahvesinin Şırlı Gelmiş Hikayesi</h2>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Türk kahvesi, sadece kahve değildir - bu, bir ritüal, bir iç dünyaya seyahat, bir sosyal bağ ve kültürün bir yansımasıdır. 
+                        UNESCO tarafından "Medeniyet ve Toplum Pratiği Temsili Malı" olarak kabul edilen Türk kahvesi, bin yıldan fazla bir geleneğe sahiptir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Cezvenin Önemi</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Türk kahvesi için kullanılan cezve (veya ibrik), sadece bir kap değildir. Bakırdan ya da bakır kaplı olması gereken cezve, 
+                        sıcaklığı eşit şekilde dağıtır ve kahvenin özel aromasını korur. Bir Türk kahvesi ustası, cezvesini kişisel bir enstrüman gibi tanır.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Taneciğin Belkiliği</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Türk kahvesi, çok ince bir şekilde öğütülmüş kahve çekirdekleri gerektirir. Bu taneciğin boyutu öyle hassastır ki, 
+                        makine seçimi kahvenin lezzetini belirler. En iyi Türk kahvesi ustalarınız bile hangi makineyle öğütülen kahveyi tanıyabilir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Fincan Seçimi</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Türk kahvesi, küçük ve kalın cidarlı fincanlarda (demitasse) sunulur. Bu fincanlar, kahvenin sıcaklığını korur ve 
+                        yavaş yavaş içilmeyi teşvik eder. Bir fincan Türk kahvesi, 10-15 dakika boyunca keyifle tüketilir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Kahve Falı</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Türk kahvesinin bir başka ilginç tarafı, kahve falıdır. Kahve talebi tasseographie (tasaographia) adıyla bilinen sanat aracılığıyla 
+                        gelecek hakkında "bilgi" verir. Bu, tamamen eğlenceli bir gelenektir, ama Türk kültürünün kahveyle ne kadar derin bağlantılı olduğunu gösterir.
+                    </p>
+                `
+            },
+            5: {
+                title: "Kahvenin Sağlık Faydaları",
+                date: "1 Aralık 2025",
+                author: "Beslenme Uzmanı Zeynep",
+                emoji: "💪",
+                excerpt: "Araştırmalar ne diyor? Kahvenin antoksidanları, metabolizması hızlandırması ve daha fazlası...",
+                content: `
+                    <h2 style="color: #2f3e46; margin-bottom: 20px;">💪 Kahvenin Sağlık Faydaları</h2>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kahve, dünyanın en çok çalışılan gıdalarından biridir. Bilimsel araştırmalar, ılımlı kahve tüketiminin (günde 3-5 fincan) 
+                        birçok sağlık faydası sunduğunu göstermektedir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">1. Antoksidanlar Açısından Zengin</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kahve, doğal antoksidanlar (polyphenols) açısından çok zengindir. Bu antoksidanlar, serbest radikalleri neutralize eder, 
+                        hücre harabiyetini önler ve yaşlanmayı yavaşlatır.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">2. Metabolizmayı Hızlandırır</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kahvedeki kafein, termogenesis (ısı üretimi) artırır ve metabolik hızı %3-11% oranında artırabilir. 
+                        Bu, aktif bir yaşam tarzıyla birleştiğinde, kilo yönetiminde yardımcı olabilir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">3. Beyin Sağlığına İyi Gelir</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kahve, Alzheimer ve Parkinson hastalığı riskini azaltmaya yardımcı olabilir. Kafein, nöroplastisiteyi uyarır ve beyin yapısını güçlendirir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">4. Karaciğer Sağlığı</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Çalışmalar, düzenli kahve tüketiminin karaciğer hastalıklarını azalttığını göstermektedir. 
+                        Karaciğer sirozu riskini %80'e varan oranda azaltabilir.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">5. Enerji ve Odaklanma</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kahvenin en ünlü faydası! Kafein, adenosin reseptörlerini engeller ve beyin uyarıcılarını artırır. 
+                        Bu, enerji artışı ve daha iyi konsantrasyon sağlar.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Dikkat!</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        <strong>Ilımlı tüketim önemlidir!</strong> Günde 400mg kafeindan (4-5 fincan) fazla tüketim, anksiyete ve uyku problemlerine neden olabilir. 
+                        Ayrıca hamile ve emziren kadınlar, doktor tavsiyesi almadan kahve tüketmemelidir.
+                    </p>
+                `
+            },
+            6: {
+                title: "Latte Art Mastery: Profesyonel İpuçları",
+                date: "28 Kasım 2025",
+                author: "Barista Cemre",
+                emoji: "🎨",
+                excerpt: "Kahvemizin üstüne yapılan sanat. Kalp, yaprak ve daha ileri tasarımlar nasıl yapılır?",
+                content: `
+                    <h2 style="color: #2f3e46; margin-bottom: 20px;">🎨 Latte Art Mastery: Profesyonel İpuçları</h2>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Latte art, sadece güzel görünen kahve değildir - bu, barista ustaluğunun, sıcak sütün kontrolü ve zamanlamanın bir kombinasyonudur. 
+                        Profesyonel latte art yapabilmek, aylar süren pratik gerektirir, ancak bu rehber size başlamanızı sağlayacak.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Temel Malzemeler</h3>
+                    <ul style="color: #546e7a; line-height: 1.8; margin-left: 20px;">
+                        <li>✓ Kaliteli espresso makinesinin ve çekirdeklerinin</li>
+                        <li>✓ Düzgün çalışan buhar çıkışlı kol (steam wand)</li>
+                        <li>✓ Stainless steel sürü (20oz idealdir)</li>
+                        <li>✓ Tam yağlı inek sütü (ısıtılır)</li>
+                        <li>✓ Termometre (65°C'ye kadar kontrol için)</li>
+                    </ul>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Adım 1: Sütü Buharla Çalıştırma</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Buhar çubuğunu sütün içine daldırın ve döndürün. Sütü 65°C'ye kadar ısıtın. Türbülanslı bir mikrofom tabakası oluşturmaya çalışın. 
+                        Mikrofoam, latte art'ın kalbi - çok kalın veya çok seyreltilmiş ise, sanat yapmak zordur.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Adım 2: Espresso Hazırlamak</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Bir kahve fincanına mükemmel bir espresso dökün. Espresso'nun kalitesi, tüm latte art'ının temelini oluşturur. 
+                        Eğer espresso zayıfsa, latte art da zayıf olur.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Adım 3: Kalp Tasarımı (En Basit)</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Fincanı 45° açıyla tutun ve sütü merkezden başlayarak dökün. Sütü yavaşça harekete başladığında, bileğinizi salladıktan sonra 
+                        kalp şeklini oluşturamayanlar için daha basit tasarımdan başlayabilirsiniz.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Adım 4: Yaprak Tasarımı (Orta Seviye)</h3>
+                    <p style="color: #546e7a; line-height: 1.8; margin-bottom: 15px;">
+                        Kalp yaptıktan sonra, yaprak tasarımı deneyin. Aynı teknik ama fincanı daha hızlı hareket ettirerek zigzag bir desen yaratın. 
+                        Bu, biraz daha zaman alır ama sonuç harika olur.
+                    </p>
+                    <h3 style="color: #81c784; margin-top: 25px; margin-bottom: 15px;">Pratik İpuçları</h3>
+                    <ul style="color: #546e7a; line-height: 1.8; margin-left: 20px;">
+                        <li>✓ Her gün pratik yapın - ustalar da öyle başladılar!</li>
+                        <li>✓ Sütün sıcaklığını her zaman kontrol edin</li>
+                        <li>✓ Espresso'yu asla bekletmeyin (15 saniye içinde dökün)</li>
+                        <li>✓ Başarısızlıklar normal - bunu kabul edin ve devam edin</li>
+                        <li>✓ Video tutoriallar izleyin ve farklı baristaları takip edin</li>
+                    </ul>
+                `
+            }
+        };
+
+        function openBlogModal(id) {
+            const article = blogArticles[id];
+            if (!article) return;
+            
+            const modal = document.getElementById('blogModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalContent.innerHTML = article.content;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBlogModal() {
+            document.getElementById('blogModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('blogModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBlogModal();
+            }
+        });
+
+        // Update read more links
+        document.querySelectorAll('.read-more').forEach((link, index) => {
+            link.onclick = function(e) {
+                e.preventDefault();
+                openBlogModal(index + 1);
+            };
+        });
+    </script>
+
+    <script src="chatbot.js"></script>
+</body>
+</html>

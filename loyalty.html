@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kahve Kartı - Kod Girişli</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #a855f7;
+            --primary-dark: #7e22ce;
+            --accent: #f472b6;
+            --bg-dark: #0a0a0a;
+            --error: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            min-height: 100dvh;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- VİDEO ARKA PLAN --- */
+        .video-bg {
+            position: fixed; right: 0; bottom: 0;
+            min-width: 100%; min-height: 100%;
+            width: auto; height: auto; z-index: -10;
+            object-fit: cover;
+            filter: brightness(0.4) saturate(1.2);
+            transform: scale(1.1);
+        }
+        .video-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -9;
+            background: radial-gradient(circle at center, rgba(168, 85, 247, 0.1) 0%, rgba(10, 10, 10, 0.8) 80%);
+            backdrop-filter: blur(3px);
+        }
+
+        /* --- ANA KART --- */
+        .card-container {
+            width: 100%; max-width: 400px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px) saturate(150%);
+            -webkit-backdrop-filter: blur(25px) saturate(150%);
+            border-radius: 32px; padding: 35px 25px;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            position: relative; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            animation: floating 6s ease-in-out infinite;
+        }
+        @keyframes floating { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+
+        /* Parlayan Çerçeve */
+        .card-container::before {
+            content: ''; position: absolute; inset: 0; border-radius: 32px; padding: 1px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.5), transparent 40%, rgba(244, 114, 182, 0.5));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+        }
+
+        header { text-align: center; margin-bottom: 35px; }
+        
+        .brand-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(168, 85, 247, 0.15); padding: 6px 14px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; color: #d8b4fe; margin-bottom: 15px;
+            border: 1px solid rgba(168, 85, 247, 0.25); text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 32px; font-weight: 900; letter-spacing: -1px; margin-bottom: 8px;
+            background: linear-gradient(-45deg, #fff, #a855f7, #f472b6, #fff);
+            background-size: 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: gradientText 8s ease infinite;
+        }
+        @keyframes gradientText { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        /* --- İLERLEME ÇUBUĞU --- */
+        .progress-area { display: flex; justify-content: space-between; margin: 40px 0; position: relative; padding: 0 10px; }
+        .progress-line-bg { position: absolute; top: 50%; left: 20px; right: 20px; height: 6px; background: rgba(255,255,255,0.06); transform: translateY(-50%); border-radius: 10px; }
+        .progress-line-fill {
+            position: absolute; top: 50%; left: 20px; height: 6px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: translateY(-50%); border-radius: 10px; width: 0%;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+        }
+
+        .cup-wrapper { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .cup-circle {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: rgba(20, 20, 20, 0.8); border: 2px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); color: rgba(255,255,255,0.2);
+        }
+        .cup-circle.active {
+            background: var(--primary); border-color: var(--primary-dark); color: white;
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.6); transform: scale(1.15) translateY(-5px);
+        }
+        .cup-circle.gift.active {
+            background: linear-gradient(135deg, var(--accent), var(--primary)); border: none;
+            box-shadow: 0 0 35px rgba(244, 114, 182, 0.7); transform: scale(1.2) translateY(-5px);
+        }
+        .cup-number { font-size: 12px; color: rgba(255,255,255,0.4); font-weight: 700; }
+
+        /* --- BUTONLAR --- */
+        .action-btn {
+            width: 100%; padding: 20px; border-radius: 20px; border: none;
+            font-weight: 800; font-size: 16px; cursor: pointer;
+            transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 12px;
+            margin-bottom: 15px; position: relative; overflow: hidden;
+        }
+        .btn-enter-code {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white; box-shadow: 0 15px 30px -5px rgba(168, 85, 247, 0.5);
+            animation: pulseBtn 2s infinite;
+        }
+        @keyframes pulseBtn { 0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.6); } 70% { box-shadow: 0 0 0 15px rgba(168, 85, 247, 0); } 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); } }
+        
+        .btn-reset {
+            background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(5px); font-size: 14px;
+        }
+
+        /* --- KOD GİRİŞ MODALI --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+            z-index: 2000; display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: all 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .code-panel {
+            background: #1a1a1a; padding: 40px 30px; border-radius: 30px;
+            width: 90%; max-width: 350px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .modal-overlay.active .code-panel { transform: scale(1); }
+
+        .input-group { position: relative; margin: 25px 0; }
+        
+        .code-input {
+            width: 100%; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+            padding: 15px; border-radius: 15px; color: white; font-size: 24px; font-weight: 700;
+            text-align: center; letter-spacing: 4px; text-transform: uppercase;
+            outline: none; transition: 0.3s;
+        }
+        .code-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.2); }
+        .code-input::placeholder { color: rgba(255,255,255,0.2); letter-spacing: 1px; font-size: 16px;}
+
+        .btn-confirm {
+            background: white; color: black; width: 100%; padding: 15px; border-radius: 15px;
+            font-weight: 800; border: none; cursor: pointer; font-size: 16px;
+        }
+        .close-modal-btn {
+            position: absolute; top: 15px; right: 15px; background: transparent;
+            border: none; color: rgba(255,255,255,0.5); font-size: 24px; cursor: pointer;
+        }
+
+        /* Hata Animasyonu */
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: var(--error) !important; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+
+        /* Ödül Modal Stili */
+        .reward-content {
+            background: linear-gradient(145deg, #10b981, #047857); padding: 50px 30px;
+            border-radius: 40px; text-align: center; max-width: 90%; width: 400px;
+            color: white; box-shadow: 0 30px 70px rgba(16, 185, 129, 0.5);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    
+    <video class="video-bg" autoplay muted loop playsinline>
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-pouring-coffee-with-milk-in-slow-motion-4568-large.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+
+    <div class="card-container">
+        <header>
+            <h1>Bir Fincan Hikaye</h1>
+            <p style="color: rgba(255,255,255,0.7); font-size: 15px;">Hoşgeldiniz, Kahvesever</p>
+        </header>
+
+        <div class="progress-area">
+            <div class="progress-line-bg"></div>
+            <div class="progress-line-fill" id="progressLine"></div>
+            
+            <div class="cup-wrapper"><div class="cup-circle" id="cup0">☕</div><span class="cup-number">1</span></div>
+            <div class="cup-wrapper"><div class="cup-circle" id="cup1">☕</div><span class="cup-number">2</span></div>
+            <div class="cup-wrapper"><div class="cup-circle" id="cup2">☕</div><span class="cup-number">3</span></div>
+            <div class="cup-wrapper"><div class="cup-circle" id="cup3">☕</div><span class="cup-number">4</span></div>
+            <div class="cup-wrapper"><div class="cup-circle gift" id="cup4">🎁</div><span class="cup-number" style="color:var(--accent)">Hediye</span></div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 35px;">
+            <p style="font-size: 32px; font-weight: 900; color: white; text-shadow: 0 5px 15px rgba(0,0,0,0.3);">
+                <span id="currentCount">0</span><span style="color:rgba(255,255,255,0.3); font-size: 24px;">/5</span>
+            </p>
+        </div>
+
+        <button class="action-btn btn-enter-code" onclick="openCodeModal()">
+            <span style="font-size: 24px;">⌨️</span> KOD GİR
+        </button>
+        
+        <button class="action-btn btn-reset" onclick="resetProgress()">
+           <span style="font-size: 18px;">🔄</span> Kartı Sıfırla
+        </button>
+    </div>
+
+    <div class="modal-overlay" id="codeModal">
+        <div class="code-panel">
+            <button class="close-modal-btn" onclick="closeCodeModal()">✕</button>
+            <div style="font-size: 50px; margin-bottom: 10px;">🔐</div>
+            <h3 style="font-size: 22px; font-weight: 800; margin-bottom: 5px;">Günün Şifresi</h3>
+            <p style="color: rgba(255,255,255,0.5); font-size: 14px;">Baristadan aldığınız kodu girin</p>
+            
+            <div class="input-group">
+                <input type="text" id="codeInput" class="code-input" placeholder="KODU YAZIN" maxlength="8">
+            </div>
+
+            <button class="btn-confirm" onclick="verifyCode()">ONAYLA</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="rewardModal">
+        <div class="reward-content">
+            <span style="font-size: 80px; display: block; margin-bottom: 20px;">🎉</span>
+            <h2 style="font-size: 32px; font-weight: 900; margin-bottom: 10px;">TEBRİKLER!</h2>
+            <p style="font-size: 18px; margin-bottom: 30px;">1 Adet Ücretsiz Kahve Kazandınız.</p>
+            <button class="btn-confirm" onclick="claimReward()" style="color: #047857;">🎁 KULLANDIM</button>
+        </div>
+    </div>
+
+    <script>
+        const MAX_CUPS = 5;
+        let currentCups = 0;
+        
+        // --- BURADAN KODLARI BELİRLEYEBİLİRSİN ---
+        // Basitlik için tek bir "Günün Şifresi" belirledik.
+        const DAILY_CODE = "KAHVE"; 
+        
+        document.addEventListener('DOMContentLoaded', loadProgress);
+
+        function loadProgress() {
+            const saved = localStorage.getItem('coffee_count_manual');
+            currentCups = saved ? parseInt(saved) : 0;
+            updateUI();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('coffee_count_manual', currentCups);
+        }
+
+        function updateUI() {
+            document.getElementById('currentCount').innerText = currentCups;
+            const percentage = (currentCups / MAX_CUPS) * 100;
+            document.getElementById('progressLine').style.width = `${percentage}%`;
+
+            for (let i = 0; i < MAX_CUPS; i++) {
+                const cupEl = document.getElementById(`cup${i}`);
+                if (i < currentCups) {
+                    cupEl.classList.add('active');
+                    if(i !== 4) cupEl.innerText = '✅';
+                } else {
+                    cupEl.classList.remove('active');
+                    if(i !== 4) cupEl.innerText = '☕';
+                }
+            }
+
+            if (currentCups >= MAX_CUPS) {
+                setTimeout(() => showReward(), 500);
+            }
+        }
+
+        function addCup() {
+            if (currentCups < MAX_CUPS) {
+                currentCups++;
+                saveProgress();
+                updateUI();
+                if(navigator.vibrate) navigator.vibrate(200);
+                
+                // Başarılı giriş efekti
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#a855f7', '#f472b6', '#ffffff']
+                });
+            }
+        }
+
+        // --- KOD GİRİŞ İŞLEMLERİ ---
+        
+        function openCodeModal() {
+            if (currentCups >= MAX_CUPS) {
+                alert("Zaten ödül kazandınız! Ödülünüzü kullanın.");
+                return;
+            }
+            document.getElementById('codeModal').classList.add('active');
+            document.getElementById('codeInput').value = ''; // Temizle
+            setTimeout(() => document.getElementById('codeInput').focus(), 100);
+        }
+
+        function closeCodeModal() {
+            document.getElementById('codeModal').classList.remove('active');
+        }
+
+        function verifyCode() {
+            const inputEl = document.getElementById('codeInput');
+            const userCode = inputEl.value.toUpperCase().trim();
+
+            // KOD KONTROLÜ
+            if (userCode === DAILY_CODE) {
+                // Kod Doğru
+                closeCodeModal();
+                setTimeout(() => addCup(), 300);
+            } else {
+                // Kod Yanlış - Titreme Efekti
+                inputEl.classList.add('shake');
+                if(navigator.vibrate) navigator.vibrate([50, 50, 50]);
+                
+                // Animasyon bitince class'ı kaldır
+                setTimeout(() => {
+                    inputEl.classList.remove('shake');
+                    inputEl.value = '';
+                    inputEl.placeholder = "HATALI!";
+                }, 500);
+            }
+        }
+
+        // Enter tuşu ile onaylama
+        document.getElementById('codeInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                verifyCode();
+            }
+        });
+
+        // --- DİĞER FONKSİYONLAR ---
+
+        function resetProgress() {
+            if(confirm("Tüm ilerlemeyi sıfırlamak istiyor musunuz?")) {
+                currentCups = 0;
+                saveProgress();
+                updateUI();
+            }
+        }
+
+        function showReward() {
+            document.getElementById('rewardModal').classList.add('active');
+            // Konfeti Şöleni
+            var duration = 3000;
+            var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#10b981', '#ffffff'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#10b981', '#ffffff'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        function claimReward() {
+            if(confirm("Barista ödülü onayladı mı?")) {
+                document.getElementById('rewardModal').classList.remove('active');
+                currentCups = 0;
+                saveProgress();
+                updateUI();
+            }
+        }
+    </script>
+</body>
+</html>

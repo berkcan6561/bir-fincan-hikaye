@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-signin-client_id" content="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com">
+    <title>Giriş Yap - Bir Fincan Hikaye</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1629 100%);
+        }
+
+        /* Video Background */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.12;
+            z-index: 0;
+        }
+
+        /* Overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(147, 51, 234, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(147, 51, 234, 0.35);
+            border-radius: 24px;
+            padding: 55px 45px;
+            backdrop-filter: blur(25px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+                        0 0 50px rgba(147, 51, 234, 0.25),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.7s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Title */
+        .title {
+            font-size: 42px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #c084fc 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 13px;
+            margin-bottom: 32px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        /* Session Info */
+        #sessionInfo {
+            background: rgba(74, 222, 128, 0.12);
+            border: 1.5px solid rgba(74, 222, 128, 0.45);
+            border-radius: 12px;
+            padding: 12px 15px;
+            color: #4ade80;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 28px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Social Buttons */
+        .social-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #google-signin-button {
+            flex: 0 1 45%;
+            max-width: 200px;
+            min-width: 130px;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+        }
+
+        #google-signin-button div {
+            width: 100% !important;
+        }
+
+        #google-signin-button button {
+            width: 100% !important;
+        }
+
+        #google-login-btn {
+            flex: 0 1 45%;
+            max-width: 200px;
+            min-width: 130px;
+            background: linear-gradient(135deg, #4285F4 0%, #1F6FEB 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 20px rgba(66, 133, 244, 0.25);
+        }
+
+        #google-login-btn:hover {
+            background: linear-gradient(135deg, #3A73E8 0%, #1A5FDB 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(66, 133, 244, 0.4);
+        }
+
+        #google-login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-social {
+            padding: 13px 14px;
+            border: 1px solid rgba(147, 51, 234, 0.4);
+            border-radius: 14px;
+            background: rgba(147, 51, 234, 0.08);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .btn-social:hover {
+            background: rgba(147, 51, 234, 0.2);
+            border-color: rgba(147, 51, 234, 0.7);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(147, 51, 234, 0.25);
+        }
+
+        .btn-social:active {
+            transform: translateY(-1px);
+        }
+
+        #facebook-login-btn {
+            flex: 0 1 45%;
+            max-width: 200px;
+            min-width: 130px;
+            background: linear-gradient(135deg, #1877F2 0%, #0A66C2 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 20px rgba(24, 119, 242, 0.25);
+        }
+
+        #facebook-login-btn:hover {
+            background: linear-gradient(135deg, #166FE5 0%, #0952A8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(24, 119, 242, 0.4);
+        }
+
+        #facebook-login-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 30px 0;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(147, 51, 234, 0.25), transparent);
+        }
+
+        .divider::after {
+            background: linear-gradient(90deg, transparent, rgba(147, 51, 234, 0.25));
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 15px 17px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1.5px solid rgba(147, 51, 234, 0.35);
+            border-radius: 13px;
+            color: #fff;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 500;
+        }
+
+        input[type="text"]::placeholder,
+        input[type="email"]::placeholder,
+        input[type="password"]::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(147, 51, 234, 0.8);
+            box-shadow: 0 0 25px rgba(147, 51, 234, 0.35),
+                        inset 0 0 12px rgba(147, 51, 234, 0.1);
+            outline: none;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            background: none;
+            border: none;
+            color: rgba(160, 174, 192, 0.7);
+            cursor: pointer;
+            font-size: 17px;
+            transition: all 0.2s ease;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-password:hover {
+            color: rgba(147, 51, 234, 1);
+            transform: scale(1.15);
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #9333ea 0%, #7c3aed 50%, #6366f1 100%);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 13px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.35s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 12px;
+            box-shadow: 0 10px 30px rgba(147, 51, 234, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 40px rgba(147, 51, 234, 0.5);
+        }
+
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+
+        /* Register Link */
+        .register-link {
+            text-align: center;
+            margin-top: 28px;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .register-link a {
+            color: #c084fc;
+            text-decoration: none;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .register-link a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #c084fc;
+            transition: width 0.3s ease;
+        }
+
+        .register-link a:hover {
+            color: #60a5fa;
+        }
+
+        .register-link a:hover::after {
+            width: 100%;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .form-card {
+                padding: 40px 28px;
+                border-radius: 20px;
+            }
+
+            .title {
+                font-size: 35px;
+                margin-bottom: 8px;
+            }
+
+            .subtitle {
+                font-size: 12px;
+            }
+
+            input[type="text"],
+            input[type="email"],
+            input[type="password"] {
+                padding: 13px 15px;
+                font-size: 14px;
+            }
+
+            .btn-submit {
+                padding: 13px;
+                font-size: 14px;
+            }
+
+            .social-buttons {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <video class="video-bg" autoplay muted loop playsinline>
+        <source src="vecteezy_pouring-milk-into-a-cup-of-coffee-creating-a-swirling_65856236.mp4" type="video/mp4">
+    </video>
+
+    <div class="container">
+        <div class="form-card">
+            <h1 class="title">Giriş Yap</h1>
+            <p class="subtitle">Bir fincan kahve ve hikaye dünyasına hoşgeldin</p>
+
+
+            <!-- Login Form -->
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label"> E-Posta</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="email" placeholder="ornek@email.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label"> Parola</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" placeholder="Parolanızı girin" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('password')">👁</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit"> Giriş Yap</button>
+            </form>
+
+            <div class="register-link">
+                Hesabın yok mu? <a href="kayıt.html">Üye Ol →</a>
+            </div>
+        </div>
+    </div>
+    <script>
+
+        function showError(msg) {
+            alert('❌ ' + msg);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value;
+            
+            // Email validasyonu
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('❌ Hata!\n\nLütfen geçerli bir e-posta adresi girin.\n(örneğin: kullanici@email.com)');
+                return;
+            }
+            
+            if (!pass) {
+                alert('❌ Parola boş olamaz!');
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('bfk_users') || '[]');
+            const u = users.find(x => x.email === email && x.pass === pass);
+            
+            if (u) {
+                localStorage.setItem('bfk_session', JSON.stringify({ email: email, provider: 'local', ts: Date.now() }));
+                alert('✅ Giriş başarılı!\n\nHoşgeldiniz, ' + (u.name || 'Misafir') + '!');
+                window.location.href = 'index.html';
+            } else {
+                alert('❌ Giriş başarısız!\n\nE-posta veya parola hatalı.\n\nYeni hesap mı açmak istiyorsunuz?');
+            }
+        }
+
+        function togglePassword(id) {
+            const inp = document.getElementById(id);
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        // Show session info if logged in
+        (function() {
+            const s = JSON.parse(localStorage.getItem('bfk_session') || 'null');
+            const el = document.getElementById('sessionInfo');
+            if (s && s.email) {
+                el.textContent = '✅ Zaten girişli: ' + s.email;
+                el.style.display = 'block';
+            } else {
+                el.style.display = 'none';
+            }
+        })();
+    </script>
+</body>
+</html>

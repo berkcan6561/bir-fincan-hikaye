@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Üye Ol - Premium</title>
+
+    <!-- Apple Minimalist – Soft Shadows + Clean White -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f7;
+            overflow: hidden;
+        }
+
+        /* Video Arka Plan */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.22;
+            z-index: 0;
+            filter: blur(3px) brightness(0.9);
+        }
+
+        /* Cam gibi Apple Card */
+        .card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 460px;
+            padding: 45px 40px;
+            border-radius: 28px;
+            backdrop-filter: blur(22px) saturate(160%);
+            background: rgba(255, 255, 255, 0.55);
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            animation: fadeUp 0.7s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 14px;
+            border-radius: 12px;
+            border: 1px solid #d1d1d6;
+            background: rgba(255, 255, 255, 0.6);
+            transition: 0.25s ease;
+        }
+
+        input:focus {
+            border-color: #007aff;
+            outline: none;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.18);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            opacity: 0.55;
+            transition: 0.2s;
+        }
+
+        .toggle-password:hover {
+            opacity: 1;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        button.submit {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: #007aff;
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s ease;
+            margin-top: 10px;
+            box-shadow: 0 8px 18px rgba(0, 122, 255, 0.28);
+        }
+
+        button.submit:hover {
+            background: #0a84ff;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(0, 122, 255, 0.35);
+        }
+
+        .login-link {
+            margin-top: 26px;
+            text-align: center;
+            font-size: 13px;
+            color: #444;
+        }
+
+        .login-link a {
+            font-weight: 700;
+            color: #007aff;
+            text-decoration: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <video class="video-bg" autoplay muted loop playsinline>
+        <source src="vecteezy_pouring-milk-into-a-cup-of-coffee-creating-a-swirling_65856236.mp4" type="video/mp4">
+    </video>
+
+    <div class="card">
+        <h1>Üye Ol</h1>
+        <div class="sub">Hesabınızı oluşturun ve kahve keyfinize başlayın!</div>
+
+        <form onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="username" placeholder="Adınız" required />
+            </div>
+
+            <div class="form-group">
+                <label>E-Posta</label>
+                <input type="email" id="email" placeholder="mail@gmail.com" required />
+            </div>
+
+            <div class="form-group input-wrapper">
+                <label>Parola</label>
+                <input type="password" id="password" placeholder="••••••" required />
+                <button type="button" class="toggle-password" onclick="togglePassword('password')">👁</button>
+            </div>
+
+            <div class="form-group input-wrapper">
+                <label>Parolayı Onayla</label>
+                <input type="password" id="confirm-password" placeholder="••••••" required />
+                <button type="button" class="toggle-password" onclick="togglePassword('confirm-password')">👁</button>
+            </div>
+
+            <button class="submit">Hesap Oluştur</button>
+        </form>
+
+        <div class="login-link">
+            Zaten hesabın var mı? <a href="giris.html">Giriş Yap</a>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(id) {
+            const inp = document.getElementById(id);
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value;
+            const pass2 = document.getElementById('confirm-password').value;
+
+            // Ad validasyonu
+            if (!name || name.length < 3) {
+                alert('❌ Hata!\n\nKullanıcı adı en az 3 karakter olmalıdır.');
+                return;
+            }
+
+            // Email validasyonu
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('❌ Hata!\n\nLütfen geçerli bir e-posta adresi girin.\n(örneğin: kullanici@email.com)');
+                return;
+            }
+
+            if (pass.length < 6) {
+                alert('❌ Hata!\n\nParola en az 6 karakter olmalıdır.');
+                return;
+            }
+
+            if (pass !== pass2) {
+                alert('❌ Hata!\n\nParolalar eşleşmiyor.');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('bfk_users') || '[]');
+            if (users.find(u => u.email === email)) {
+                alert('❌ Hata!\n\nBu e-posta zaten kayıtlı.\n\nGiriş yapmak istiyorsanız:\ngiris.html sayfasını ziyaret edin.');
+                return;
+            }
+
+            users.push({ name: name, email: email, pass: pass });
+            localStorage.setItem('bfk_users', JSON.stringify(users));
+            localStorage.setItem('bfk_session', JSON.stringify({ email: email }));
+
+            alert('Kayıt başarılı! Hoşgeldiniz, ' + name);
+            window.location.href = 'index.html';
+        }
+    </script>
+
+</body>
+</html>

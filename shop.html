@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Ticaret - Bir Fincan Hikaye</title>
+    <link rel="stylesheet" href="StyleSheet.css">
+    <style>
+        .shop-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .shop-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .shop-header h1 {
+            font-size: 36px;
+            color: #81c784;
+            margin-bottom: 10px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(129, 199, 132, 0.15);
+            color: #81c784;
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #81c784;
+            color: #1a1a1a;
+            border-color: #81c784;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(129, 199, 132, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            border-color: #81c784;
+            box-shadow: 0 10px 30px rgba(129, 199, 132, 0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-category {
+            color: #81c784;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .product-name {
+            color: #ecf0f1;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .product-description {
+            color: #95a5a6;
+            font-size: 13px;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .product-price {
+            color: #81c784;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .add-to-cart-btn {
+            background: #81c784;
+            color: #1a1a1a;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            background: #66bb6a;
+            transform: scale(1.05);
+        }
+
+        /* Cart Section */
+        .cart-section {
+            position: fixed;
+            right: 20px;
+            top: 100px;
+            width: 350px;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .cart-section h3 {
+            color: #81c784;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .cart-items {
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(129, 199, 132, 0.2);
+            color: #bdc3c7;
+            font-size: 13px;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .qty-btn {
+            background: rgba(129, 199, 132, 0.2);
+            color: #81c784;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .qty-btn:hover {
+            background: rgba(129, 199, 132, 0.4);
+        }
+
+        .remove-item {
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .remove-item:hover {
+            color: #c0392b;
+        }
+
+        .cart-total {
+            background: rgba(129, 199, 132, 0.1);
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .cart-total-label {
+            color: #95a5a6;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .cart-total-amount {
+            color: #81c784;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: #81c784;
+            color: #1a1a1a;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .checkout-btn:hover {
+            background: #66bb6a;
+            transform: translateY(-2px);
+        }
+
+        .checkout-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-cart {
+            color: #95a5a6;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        /* Checkout Modal */
+        .checkout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkout-modal.active {
+            display: flex;
+        }
+
+        .checkout-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .checkout-content h2 {
+            color: #81c784;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #faf9f9;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 254, 254, 0.08);
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            color: #ecf0f1;
+            border-radius: 6px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        select option {
+            background: #ffffff;
+            color: #000000;
+            padding: 10px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: #81c784;
+            box-shadow: 0 0 10px rgba(129, 199, 132, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn-primary {
+            background: #81c784;
+            color: #1a1a1a;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            background: #66bb6a;
+            transform: translateY(-2px);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #95a5a6;
+            font-size: 28px;
+            cursor: pointer;
+            float: right;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #81c784;
+        }
+
+        /* Success Modal */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgb(253, 253, 253);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-modal.active {
+            display: flex;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .success-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
+            border: 1px solid rgb(255, 255, 255);
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .success-content h2 {
+            color: #81c784;
+            margin-bottom: 10px;
+        }
+
+        .success-content p {
+            color: #bdc3c7;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .success-details {
+            background: rgba(129, 199, 132, 0.1);
+            border: 1px solid rgba(129, 199, 132, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #bdc3c7;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .cart-section {
+                position: relative;
+                width: 100%;
+                margin: 30px 0;
+            }
+
+            .shop-header h1 {
+                font-size: 24px;
+            }
+
+            .filters {
+                justify-content: flex-start;
+                overflow-x: auto;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body style="background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%); min-height: 100vh; color: #ecf0f1;">
+    <!-- Navigation -->
+    <nav style="background: rgba(26, 26, 26, 0.95); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(129, 199, 132, 0.2); padding: 15px 0; position: sticky; top: 0; z-index: 50;">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center;">
+            <a href="index.html" style="color: #81c784; font-size: 24px; font-weight: bold; text-decoration: none;">☕ Bir Fincan Hikaye</a>
+            <ul style="list-style: none; display: flex; gap: 20px; margin: 0; padding: 0;">
+                <li><a href="index.html" style="color: #bdc3c7; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='#81c784'" onmouseout="this.style.color='#bdc3c7'">Ana Sayfa</a></li>
+                <li><a href="menu.html" style="color: #bdc3c7; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.color='#81c784'" onmouseout="this.style.color='#bdc3c7'">Menu</a></li>
+                <li><a href="shop.html" style="color: #81c784; font-weight: bold;">🛍️ Shop</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Shop Content -->
+    <div class="shop-container">
+        <div class="shop-header">
+            <h1>☕ Kahve Satın Al</h1>
+            <p style="color: #95a5a6; font-size: 16px;">Seçili kahveler ve pastaneler doğrudan kapınıza teslim edilir</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterProducts('all')">Tümü</button>
+            <button class="filter-btn" onclick="filterProducts('kahve')">☕ Kahveler</button>
+            <button class="filter-btn" onclick="filterProducts('tatli')">🍰 Tatlılar</button>
+            <button class="filter-btn" onclick="filterProducts('paket')">📦 Paket Kahve</button>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Shopping Cart -->
+    <div class="cart-section">
+        <h3>🛒 Sepetim</h3>
+        <div id="cartItems" class="cart-items"></div>
+        <div id="cartEmpty" class="empty-cart">Sepet boş</div>
+        <div class="cart-total">
+            <div class="cart-total-label">TOPLAM</div>
+            <div class="cart-total-amount" id="cartTotal">₺0.00</div>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn" onclick="openCheckout()" disabled>Ödemeye Geç</button>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="checkout-modal">
+        <div class="checkout-content">
+            <button class="close-btn" onclick="closeCheckout()">×</button>
+            <h2>Ödeme Sayfası</h2>
+            
+            <form onsubmit="completeOrder(event)">
+                <div class="form-group">
+                    <label>Ad Soyad</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="customerEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="tel" id="customerPhone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Adres</label>
+                    <textarea id="customerAddress" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Kargo Şirketi</label>
+                        <select id="shippingMethod" required>
+                            <option value="">Seçiniz</option>
+                            <option value="aras">Aras Kargo (₺25)</option>
+                            <option value="surat">Sürat Kargo (₺35)</option>
+                            <option value="yurt">Yurt İçi Kargo (₺45)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Ödeme Yöntemi</label>
+                        <select id="paymentMethod" required>
+                            <option value="">Seçiniz</option>
+                            <option value="creditcard">Kredi Kartı</option>
+                            <option value="havale">Havale/EFT</option>
+                            <option value="cash">Kapıda Ödeme</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notlar</label>
+                    <textarea id="customerNotes" placeholder="Kargo ile ilgili notlar..."></textarea>
+                </div>
+
+                <div style="background: rgba(129, 199, 132, 0.1); border: 1px solid rgba(129, 199, 132, 0.2); border-radius: 8px; padding: 15px; margin: 20px 0;">
+                    <div style="display: flex; justify-content: space-between; color: #bdc3c7; margin-bottom: 10px;">
+                        <span>Ürün Toplamı:</span>
+                        <span id="checkoutSubtotal">₺0.00</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; color: #ffffff; margin-bottom: 10px;">
+                        <span>Kargo Ücreti:</span>
+                        <span id="checkoutShipping">₺0.00</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; color: #81c784; font-size: 18px; font-weight: bold;">
+                        <span>Genel Toplam:</span>
+                        <span id="checkoutTotal">₺0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Siparişi Tamamla</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="success-modal">
+        <div class="success-content">
+            <div class="success-icon">✅</div>
+            <h2>Sipariş Başarılı!</h2>
+            <p>Siparişiniz alınmıştır. En kısa sürede kargo şirketine teslim edilecektir.</p>
+            <div class="success-details">
+                <div><strong>Sipariş No:</strong> <span id="successOrderId"></span></div>
+                <div style="margin-top: 8px;"><strong>Alıcı:</strong> <span id="successCustomer"></span></div>
+                <div style="margin-top: 8px;"><strong>Toplam:</strong> <span id="successTotal" style="color: #81c784;"></span></div>
+            </div>
+            <button class="btn-primary" onclick="closeSuccess()">Anasayfaya Dön</button>
+        </div>
+    </div>
+
+    <script>
+        // Sample Products
+        const defaultProducts = [
+            {
+                id: 1,
+                name: 'Premium Espresso',
+                category: 'kahve',
+                price: 45.00,
+                description: 'Yoğun ve zengin aroma',
+                stock: 50
+            },
+            {
+                id: 2,
+                name: 'Single Origin Filtre Kahve',
+                category: 'kahve',
+                price: 55.00,
+                description: 'Etiyopya\'dan premium kahve',
+                stock: 30
+            },
+            {
+                id: 3,
+                name: 'Cappuccino Paket (250g)',
+                category: 'paket',
+                price: 85.00,
+                description: 'Ev\'de cappuccino hazırlamak için',
+                stock: 25
+            },
+            {
+                id: 4,
+                name: 'Tiramisu',
+                category: 'tatli',
+                price: 28.00,
+                description: 'Kahveyle mükemmel eş',
+                stock: 15
+            },
+            {
+                id: 5,
+                name: 'Brownie',
+                category: 'tatli',
+                price: 22.00,
+                description: 'Çikolatalı ve lezzetli',
+                stock: 20
+            },
+            {
+                id: 6,
+                name: 'Kahve Meziyet Seti',
+                category: 'paket',
+                price: 150.00,
+                description: '3 farklı kahve çeşidi',
+                stock: 10
+            },
+            {
+                id: 7,
+                name: 'Americano',
+                category: 'kahve',
+                price: 35.00,
+                description: 'Ferah ve hafif kahve',
+                stock: 40
+            },
+            {
+                id: 8,
+                name: 'Latte',
+                category: 'kahve',
+                price: 42.00,
+                description: 'Süt ve kahvenin mükemmel karışımı',
+                stock: 35
+            },
+            {
+                id: 9,
+                name: 'Mocha',
+                category: 'kahve',
+                price: 48.00,
+                description: 'Çikolata ve kahve birleşimi',
+                stock: 25
+            },
+            {
+                id: 10,
+                name: 'Cold Brew',
+                category: 'kahve',
+                price: 38.00,
+                description: 'Soğuk suyla demlenen özel kahve',
+                stock: 20
+            },
+            {
+                id: 11,
+                name: 'Flat White',
+                category: 'kahve',
+                price: 46.00,
+                description: 'Sütlü espresso sanatı',
+                stock: 30
+            },
+            {
+                id: 12,
+                name: 'Cheesecake',
+                category: 'tatli',
+                price: 32.00,
+                description: 'Taze ve lezzetli cheesecake',
+                stock: 18
+            },
+            {
+                id: 13,
+                name: 'Çikolata Keki',
+                category: 'tatli',
+                price: 26.00,
+                description: 'Yoğun çikolata aroması',
+                stock: 22
+            },
+            {
+                id: 14,
+                name: 'Croissant',
+                category: 'tatli',
+                price: 18.00,
+                description: 'Tereyağlı ve katmanlı',
+                stock: 45
+            },
+            {
+                id: 15,
+                name: 'Muffin',
+                category: 'tatli',
+                price: 20.00,
+                description: 'Çeşitli lezzetlerde',
+                stock: 30
+            },
+            {
+                id: 16,
+                name: 'Kahve & Tatli Seti',
+                category: 'paket',
+                price: 120.00,
+                description: 'Kahve + Tatlı seçimli paket',
+                stock: 15
+            },
+            {
+                id: 17,
+                name: 'Turkish Coffee Bundle',
+                category: 'paket',
+                price: 95.00,
+                description: 'Türk kahvesi özel hazırlanışı',
+                stock: 12
+            },
+            {
+                id: 18,
+                name: 'Macchiato',
+                category: 'kahve',
+                price: 40.00,
+                description: 'Espresso ile işaretlenmiş',
+                stock: 28
+            }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('bfk_cart')) || [];
+        let products = JSON.parse(localStorage.getItem('bfk_products')) || defaultProducts;
+
+        // normalize categories from storage so filters always match
+        function normalizeCategoryShop(val) {
+            if (!val) return '';
+            const v = String(val).trim().toLowerCase();
+            if (v === 'tatlı' || v === 'tatli') return 'tatli';
+            if (v.includes('kahve')) return 'kahve';
+            if (v.includes('paket')) return 'paket';
+            return v.replace(/[^a-z0-9çğıöşü-]+/g, '');
+        }
+
+        products = products.map(p => ({ ...p, category: normalizeCategoryShop(p.category) }));
+
+        // Display Products
+        function loadProducts(filter = 'all') {
+            const grid = document.getElementById('productsGrid');
+            let filtered = products;
+
+            if (filter !== 'all') {
+                filtered = products.filter(p => p.category === filter);
+            }
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="product-card">
+                    <div class="product-image">
+                        ${p.stock < 10 ? '<div class="product-badge">Son ' + p.stock + ' Adet</div>' : ''}
+                        ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : getCategoryIcon(p.category)}
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">${getCategoryLabel(p.category)}</div>
+                        <div class="product-name">${p.name}</div>
+                        <div class="product-description">${p.description}</div>
+                        <div class="product-footer">
+                            <div class="product-price">₺${p.price.toFixed(2)}</div>
+                            <button class="add-to-cart-btn" onclick="addToCart(${p.id})" ${p.stock === 0 ? 'disabled' : ''}>
+                                ${p.stock === 0 ? 'Stokta Yok' : 'Sepete Ekle'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'kahve': '☕',
+                'tatli': '🍰',
+                'paket': '📦'
+            };
+            return icons[category] || '☕';
+        }
+
+        function getCategoryLabel(category) {
+            const labels = {
+                'kahve': 'Kahve',
+                'tatli': 'Tatlı',
+                'paket': 'Paket Kahve'
+            };
+            return labels[category] || category;
+        }
+
+        function filterProducts(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            loadProducts(category);
+        }
+
+        // Cart Management
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const cartItem = cart.find(item => item.id === productId);
+
+            if (cartItem) {
+                cartItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: productId,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+            }
+
+            localStorage.setItem('bfk_cart', JSON.stringify(cart));
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            const cartEmptyDiv = document.getElementById('cartEmpty');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '';
+                cartEmptyDiv.style.display = 'block';
+                checkoutBtn.disabled = true;
+                document.getElementById('cartTotal').textContent = '₺0.00';
+                return;
+            }
+
+            cartEmptyDiv.style.display = 'none';
+            checkoutBtn.disabled = false;
+
+            let total = 0;
+            cartItemsDiv.innerHTML = cart.map(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                return `
+                    <div class="cart-item">
+                        <div>
+                            <div>${item.name}</div>
+                            <div style="color: #81c784;">₺${item.price.toFixed(2)}</div>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <button class="qty-btn" onclick="changeQuantity(${item.id}, -1)">−</button>
+                            <span>${item.quantity}</span>
+                            <button class="qty-btn" onclick="changeQuantity(${item.id}, 1)">+</button>
+                            <span class="remove-item" onclick="removeFromCart(${item.id})">🗑️</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cartTotal').textContent = '₺' + total.toFixed(2);
+        }
+
+        function changeQuantity(productId, change) {
+            const item = cart.find(c => c.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    localStorage.setItem('bfk_cart', JSON.stringify(cart));
+                    updateCart();
+                }
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            localStorage.setItem('bfk_cart', JSON.stringify(cart));
+            updateCart();
+        }
+
+        function openCheckout() {
+            const modal = document.getElementById('checkoutModal');
+            modal.classList.add('active');
+            updateCheckoutTotal();
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+        }
+
+        function updateCheckoutTotal() {
+            let subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            let shipping = 0;
+
+            const shippingSelect = document.getElementById('shippingMethod');
+            if (shippingSelect.value === 'aras') shipping = 25;
+            else if (shippingSelect.value === 'surat') shipping = 35;
+            else if (shippingSelect.value === 'yurt') shipping = 45;
+
+            const total = subtotal + shipping;
+
+            document.getElementById('checkoutSubtotal').textContent = '₺' + subtotal.toFixed(2);
+            document.getElementById('checkoutShipping').textContent = '₺' + shipping.toFixed(2);
+            document.getElementById('checkoutTotal').textContent = '₺' + total.toFixed(2);
+        }
+
+        function completeOrder(e) {
+            e.preventDefault();
+
+            const order = {
+                id: Math.floor(Math.random() * 100000),
+                customer: document.getElementById('customerName').value,
+                customerEmail: document.getElementById('customerEmail').value,
+                customerPhone: document.getElementById('customerPhone').value,
+                address: document.getElementById('customerAddress').value,
+                shipping: document.getElementById('shippingMethod').value,
+                payment: document.getElementById('paymentMethod').value,
+                items: cart,
+                date: new Date().toISOString(),
+                status: 'pending',
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+            };
+
+            let orders = JSON.parse(localStorage.getItem('bfk_orders')) || [];
+            orders.push(order);
+            localStorage.setItem('bfk_orders', JSON.stringify(orders));
+
+            closeCheckout();
+            showSuccess(order);
+            cart = [];
+            localStorage.removeItem('bfk_cart');
+            updateCart();
+            loadProducts();
+        }
+
+        function showSuccess(order) {
+            document.getElementById('successOrderId').textContent = '#' + order.id;
+            document.getElementById('successCustomer').textContent = order.customer;
+            document.getElementById('successTotal').textContent = '₺' + order.total.toFixed(2);
+            document.getElementById('successModal').classList.add('active');
+        }
+
+        function closeSuccess() {
+            document.getElementById('successModal').classList.remove('active');
+            window.location.href = 'shop.html';
+        }
+
+        // Event Listeners
+        document.getElementById('shippingMethod').addEventListener('change', updateCheckoutTotal);
+
+        // Init
+        loadProducts();
+        updateCart();
+    </script>
+</body>
+</html>
+<script src="chatbot.js"></script>

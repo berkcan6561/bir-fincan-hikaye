@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Fincan Kahve - Galeri</title>
+    <meta name="description" content="Bir Fincan Kahve'nin fotoğraf galerisinde mekanın güzelliğini, kahve anlarını ve müşteri anılarını keşfedin.">
+    <link rel="stylesheet" href="StyleSheet.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .gallery-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #81c784;
+            font-weight: 700;
+        }
+
+        .gallery-header p {
+            color: #95a5a6;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: all 0.35s ease;
+            cursor: pointer;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(81, 199, 132, 0.3);
+            border-color: #81c784;
+        }
+
+        .gallery-emoji {
+            font-size: 120px;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-emoji {
+            transform: scale(1.15);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.9) 100%);
+            padding: 25px;
+            color: white;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+
+        .gallery-title {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #81c784;
+        }
+
+        .gallery-date {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Lightbox Modal */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-modal.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90vh;
+            background: rgba(26, 26, 26, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lightbox-image {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .lightbox-info {
+            color: #bdc3c7;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .lightbox-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #81c784;
+            margin-bottom: 5px;
+        }
+
+        .lightbox-date {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        .lightbox-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(129, 199, 132, 0.2);
+            color: #81c784;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(129, 199, 132, 0.3);
+        }
+
+        .lightbox-nav {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .lightbox-btn {
+            background: rgba(129, 199, 132, 0.15);
+            color: #81c784;
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-btn:hover {
+            background: rgba(129, 199, 132, 0.3);
+            border-color: #81c784;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            color: #95a5a6;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            color: #81c784;
+            transform: scale(1.2);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 50px 0;
+            padding: 40px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(129, 199, 132, 0.2);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-10px);
+            border-color: #81c784;
+            box-shadow: 0 15px 40px rgba(129, 199, 132, 0.3);
+        }
+
+        .stat-number {
+            color: #81c784;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #bdc3c7;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .gallery-header h2 {
+                font-size: 2rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 15px;
+            }
+
+            .lightbox-content {
+                max-width: 95%;
+                padding: 15px;
+            }
+
+            .lightbox-image {
+                max-height: 60vh;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                margin: 30px 0;
+            }
+
+            .stat-number {
+                font-size: 28px;
+            }
+
+            .stat-label {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body class="galeri">
+
+    <!-- Arka Plan Videosu -->
+    <video autoplay muted loop playsinline class="bg-video">
+        <source src="vecteezy_pouring-milk-into-a-cup-of-coffee-creating-a-swirling_65856236.mp4" type="video/mp4">
+        Tarayıcınız video etiketini desteklemiyor.
+    </video>
+
+    <header>
+        <h1>🖼️ Galeri</h1>
+        <nav aria-label="Ana navigasyon">
+            <ul>
+                <li><a href="index.html">Ana Sayfa</a></li>
+                <li><a href="menu.html">Menü</a></li>
+                <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                <li><a href="iletisim.html">İletişim</a></li>
+                <li class="dropdown">
+                    <button class="dropdown-btn">📌 DAHA FAZLA ▼</button>
+                    <div class="dropdown-content">
+                        <a href="blog.html">📚 Blog & Hikayeler</a>
+                        <a href="etkinlikler.html">🎉 Etkinlikler</a>
+                        <a href="galeri.html">🖼️ Galeri</a>
+                        <a href="loyalty.html">☕ Kahve Kartı</a>
+                        <a href="shop.html">🛍️ Shop</a>
+                    </div>
+                </li>
+                <li class="auth-item"><a href="giris.html" class="auth-link">Giriş / Üye Ol</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="gallery-header">
+            <h2>Mekanımızdan Fotoğraflar 🖼️</h2>
+            <p style="color: #ffffff; font-size: 16px;">Bir Fincan Hikaye'nin sıcak ortamında yaşanan güzel anlar</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number">2.450+</div>
+                <div class="stat-label">Fotoğraf Paylaşıldı</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">15.800+</div>
+                <div class="stat-label">Beğeni Toplandı</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">8.900+</div>
+                <div class="stat-label">Yorum Yapıldı</div>
+            </div>
+        </div>
+
+        <div class="gallery-grid">
+            <!-- Gallery Item 1 - Espresso -->
+            <div class="gallery-item" style="background: url('espresso.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Espresso Shot</div>
+                    <div class="gallery-date">10 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 2 - Latte -->
+            <div class="gallery-item" style="background: url('latte.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Latte Art Masterpiece</div>
+                    <div class="gallery-date">9 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 3 - Mekan Dekorasyonu -->
+            <div class="gallery-item" style="background: url('kahve\ dükkanı.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Mekan Dekorasyonu</div>
+                    <div class="gallery-date">8 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 4 - Mocha -->
+            <div class="gallery-item" style="background: url('mocha.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Mocha Keyfi</div>
+                    <div class="gallery-date">7 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 5 - Cold Brew -->
+            <div class="gallery-item" style="background: url('cold brew.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Soğuk Kahve Lezzeti</div>
+                    <div class="gallery-date">6 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 6 - Cappuccino -->
+            <div class="gallery-item" style="background: url('cappuccino.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Cappuccino İnceliği</div>
+                    <div class="gallery-date">5 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 7 - Tatlı -->
+            <div class="gallery-item" style="background: url('Tiramisu.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Tiramisu Lezzeti</div>
+                    <div class="gallery-date">4 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 8 - Workshop -->
+            <div class="gallery-item" style="background: url('çalışma.webp') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Workshop Anı</div>
+                    <div class="gallery-date">3 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 9 - Cheesecake -->
+            <div class="gallery-item" style="background: url('Cheesecake.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Cheesecake Keyfi</div>
+                    <div class="gallery-date">2 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 10 - Iced Latte -->
+            <div class="gallery-item" style="background: url('ıcedlatte.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Soğuk Latte Sanatı</div>
+                    <div class="gallery-date">1 Aralık 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 11 - Sandwich -->
+            <div class="gallery-item" style="background: url('sandwich-6812863_1280.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Lezzetli Sandviç</div>
+                    <div class="gallery-date">30 Kasım 2025</div>
+                </div>
+            </div>
+
+            <!-- Gallery Item 12 - Salad -->
+            <div class="gallery-item" style="background: url('salad-374173_1280.jpg') center/cover;">
+                <div class="gallery-overlay">
+                    <div class="gallery-title">Sağlıklı Seçimler</div>
+                    <div class="gallery-date">29 Kasım 2025</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 50px 0; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); border: 1px solid rgba(129, 199, 132, 0.2);">
+            <h3 style="color: #2f3e46; margin-bottom: 15px;">Kendi Anılarınızı Paylaşın! 📸</h3>
+            <p style="color: #2f3e46;  margin-bottom: 20px;">Instagram'da @birfincankahve hashtagini kullanarak fotoğrafınızı paylaşın ve galerimizde yer alın!</p>
+            <a href="https://instagram.com" style="display: inline-block; padding: 12px 30px; background: linear-gradient(135deg, #81c784, #66bb6a); color: white; text-decoration: none; border-radius: 10px; font-weight: 700; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 20px rgba(129, 199, 132, 0.4)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">🔗 Instagram'da Bizi Takip Et</a>
+        </div>
+    </main>
+
+    <!-- Image Lightbox Modal -->
+    <div id="lightboxModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; align-items: center; justify-content: center;">
+        <button onclick="closeLightbox()" style="position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 40px; cursor: pointer; color: white; z-index: 2001;">×</button>
+        <button onclick="prevImage()" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; color: white; font-size: 40px; cursor: pointer; padding: 20px 30px; border-radius: 10px; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">‹</button>
+        <button onclick="nextImage()" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); border: none; color: white; font-size: 40px; cursor: pointer; padding: 20px 30px; border-radius: 10px; transition: all 0.3s ease;" onmouseover="this.style.background='rgba(255,255,255,0.4)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">›</button>
+        <div style="text-align: center; max-width: 90%; max-height: 90%;">
+            <div style="font-size: 120px; margin-bottom: 20px;" id="lightboxEmoji">☕</div>
+            <h2 style="color: white; margin-bottom: 10px;" id="lightboxTitle">Fotoğraf</h2>
+            <p style="color: rgba(255,255,255,0.7); font-size: 16px;" id="lightboxDate">Tarih</p>
+            <p style="color: rgba(255,255,255,0.6); font-size: 14px; margin-top: 10px;" id="currentIndex">1 / 12</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-top">
+        </div>
+        <p>© 2025 Bir Fincan Hikaye | Galeri</p>
+    </footer>
+
+    <script>
+        const galleryImages = [
+            { emoji: '☕', title: 'Espresso Shot', date: '10 Aralık 2025' },
+            { emoji: '🎨', title: 'Latte Art Masterpiece', date: '9 Aralık 2025' },
+            { emoji: '🌿', title: 'Mekan Dekorasyonu', date: '8 Aralık 2025' },
+            { emoji: '👥', title: 'Müşteri Anısı', date: '7 Aralık 2025' },
+            { emoji: '🎵', title: 'Canlı Müzik Gecesi', date: '6 Aralık 2025' },
+            { emoji: '🏆', title: 'Başarı Anı', date: '5 Aralık 2025' },
+            { emoji: '🌅', title: 'Sabah Kahvesi', date: '4 Aralık 2025' },
+            { emoji: '🎓', title: 'Workshop Anı', date: '3 Aralık 2025' },
+            { emoji: '💕', title: 'Kahve Aşkı', date: '2 Aralık 2025' },
+            { emoji: '🌟', title: 'Yıldız Anı', date: '1 Aralık 2025' },
+            { emoji: '🎁', title: 'Hediye Hazırlama', date: '30 Kasım 2025' },
+            { emoji: '🌈', title: 'Renklerin Çalışması', date: '29 Kasım 2025' }
+        ];
+
+        let currentImageIndex = 0;
+
+        function openLightbox(index) {
+            currentImageIndex = index;
+            updateLightbox();
+            document.getElementById('lightboxModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function nextImage() {
+            currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+            updateLightbox();
+        }
+
+        function prevImage() {
+            currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+            updateLightbox();
+        }
+
+        function updateLightbox() {
+            const image = galleryImages[currentImageIndex];
+            document.getElementById('lightboxEmoji').textContent = image.emoji;
+            document.getElementById('lightboxTitle').textContent = image.title;
+            document.getElementById('lightboxDate').textContent = image.date;
+            document.getElementById('currentIndex').textContent = (currentImageIndex + 1) + ' / ' + galleryImages.length;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (document.getElementById('lightboxModal').style.display === 'flex') {
+                if (e.key === 'ArrowRight') nextImage();
+                if (e.key === 'ArrowLeft') prevImage();
+                if (e.key === 'Escape') closeLightbox();
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('lightboxModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLightbox();
+            }
+        });
+
+        // Add click handlers to gallery items
+        document.querySelectorAll('.gallery-item').forEach((item, index) => {
+            item.style.cursor = 'pointer';
+            item.onclick = function() {
+                openLightbox(index);
+            };
+        });
+    </script>
+
+    <script src="chatbot.js"></script>
+</body>
+</html>

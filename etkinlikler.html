@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Fincan Kahve - Etkinlikler</title>
+    <meta name="description" content="Bir Fincan Kahve'de düzenlenen etkinlikler. Kahve tadımları, workshoplar, müzik geceleri ve daha fazlası.">
+    <link rel="stylesheet" href="StyleSheet.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .events-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .events-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #81c784;
+            font-weight: 700;
+        }
+
+        .events-header p {
+            color: #95a5a6;
+            font-size: 16px;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .event-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: all 0.35s ease;
+            border: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .event-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(129, 199, 132, 0.3);
+            border-color: #81c784;
+        }
+
+        .event-header {
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .event-emoji {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .event-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .event-date {
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .event-content {
+            padding: 25px;
+        }
+
+        .event-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: #bdc3c7;
+        }
+
+        .event-info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .event-description {
+            color: #bdc3c7;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(129, 199, 132, 0.2);
+        }
+
+        .register-btn {
+            width: 100%;
+            background: rgba(129, 199, 132, 0.15);
+            color: #81c784;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .register-btn:hover {
+            background: rgba(129, 199, 132, 0.25);
+            border-color: #81c784;
+        }
+
+        /* Event Modal */
+        .event-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .event-modal.active {
+            display: flex;
+        }
+
+        .event-modal-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
+            border: 1px solid rgba(129, 199, 132, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .event-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #95a5a6;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .event-modal-close:hover {
+            color: #81c784;
+            transform: scale(1.2);
+        }
+
+        .event-modal-title {
+            color: #81c784;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-right: 40px;
+        }
+
+        .event-modal-details {
+            color: #bdc3c7;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .events-header h2 {
+                font-size: 2rem;
+            }
+
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .event-modal-content {
+                padding: 25px;
+                max-width: 95%;
+            }
+
+            .event-modal-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body class="etkinlikler">
+
+    <!-- Arka Plan Videosu -->
+    <video autoplay muted loop playsinline class="bg-video">
+        <source src="vecteezy_pouring-milk-into-a-cup-of-coffee-creating-a-swirling_65856236.mp4" type="video/mp4">
+        Tarayıcınız video etiketini desteklemiyor.
+    </video>
+
+    <header>
+        <h1>🎉 Etkinlikler</h1>
+        <nav aria-label="Ana navigasyon">
+            <ul>
+                <li><a href="index.html">Ana Sayfa</a></li>
+                <li><a href="menu.html">Menü</a></li>
+                <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                <li><a href="iletisim.html">İletişim</a></li>
+                <li class="dropdown">
+                    <button class="dropdown-btn">📌 DAHA FAZLA ▼</button>
+                    <div class="dropdown-content">
+                        <a href="blog.html">📚 Blog & Hikayeler</a>
+                        <a href="etkinlikler.html">🎉 Etkinlikler</a>
+                        <a href="galeri.html">🖼️ Galeri</a>
+                        <a href="loyalty.html">☕ Kahve Kartı</a>
+                        <a href="shop.html">🛍️ Shop</a>
+                    </div>
+                </li>
+                <li class="auth-item"><a href="giris.html" class="auth-link">Giriş / Üye Ol</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="events-header">
+            <h2>Yaklaşan Etkinlikler 🎉</h2>
+            <p style="color: #ffffff; font-size: 16px;">Kahve severler için eğlence, öğrenim ve sosyal etkinlikler</p>
+        </div>
+
+        <div class="events-grid">
+            <!-- Event 1 -->
+            <article class="event-card">
+                <div class="event-header">
+                    <div class="event-emoji">☕</div>
+                    <h3 class="event-title">Kahve Tadım Workshopu</h3>
+                    <span class="event-date">15 Aralık 2025</span>
+                </div>
+                <div class="event-content">
+                    <div class="event-info">
+                        <div class="event-info-item">⏰ Saat: 15:00 - 17:00</div>
+                        <div class="event-info-item">👥 Kapasite: 20 Kişi</div>
+                        <div class="event-info-item">💰 Fiyat: 150₺</div>
+                        <div class="event-info-item">📍 Mekan: Kahve Atölyesi</div>
+                    </div>
+                    <p class="event-description">Farklı kahve türlerini tanıyın, tadım sanatını öğrenin. Uzman barista rehberliğinde bir yolculuk.</p>
+                    <button class="event-btn">🎟️ Bilet Al</button>
+                    <div class="capacity">🟢 10 Koltuk Kaldı</div>
+                </div>
+            </article>
+
+            <!-- Event 2 -->
+            <article class="event-card">
+                <div class="event-header">
+                    <div class="event-emoji">🎵</div>
+                    <h3 class="event-title">Canlı Müzik Gecesi</h3>
+                    <span class="event-date">18 Aralık 2025</span>
+                </div>
+                <div class="event-content">
+                    <div class="event-info">
+                        <div class="event-info-item">⏰ Saat: 20:00 - 23:00</div>
+                        <div class="event-info-item">👥 Kapasite: 50 Kişi</div>
+                        <div class="event-info-item">💰 Ücretsiz Giriş</div>
+                        <div class="event-info-item">🎸 Sanatçı: İsmail'in Triyosu</div>
+                    </div>
+                    <p class="event-description">Rahat bir akşam, kahve kokan ortam ve güzel müzik. Arkadaşlarınızı da davet edin!</p>
+                    <button class="event-btn">✨ Rezervasyon Yap</button>
+                    <div class="capacity">🟢 25 Koltuk Kaldı</div>
+                </div>
+            </article>
+
+            <!-- Event 3 -->
+            <article class="event-card">
+                <div class="event-header">
+                    <div class="event-emoji">🎨</div>
+                    <h3 class="event-title">Latte Art Atölyesi</h3>
+                    <span class="event-date">22 Aralık 2025</span>
+                </div>
+                <div class="event-content">
+                    <div class="event-info">
+                        <div class="event-info-item">⏰ Saat: 14:00 - 16:00</div>
+                        <div class="event-info-item">👥 Kapasite: 15 Kişi</div>
+                        <div class="event-info-item">💰 Fiyat: 200₺</div>
+                        <div class="event-info-item">🎯 Seviye: Başlangıç</div>
+                    </div>
+                    <p class="event-description">Kahvemizin üzerine sanat yapın! Kalp, yaprak ve daha ileri tasarımları öğrenin.</p>
+                    <button class="event-btn">🎟️ Bilet Al</button>
+                    <div class="capacity">🟢 8 Koltuk Kaldı</div>
+                </div>
+            </article>
+
+            <!-- Event 4 -->
+            <article class="event-card">
+                <div class="event-header">
+                    <div class="event-emoji">📚</div>
+                    <h3 class="event-title">Kahve Tarihi Konferansı</h3>
+                    <span class="event-date">25 Aralık 2025</span>
+                </div>
+                <div class="event-content">
+                    <div class="event-info">
+                        <div class="event-info-item">⏰ Saat: 16:00 - 17:30</div>
+                        <div class="event-info-item">👥 Kapasite: 40 Kişi</div>
+                        <div class="event-info-item">💰 Ücretsiz Giriş</div>
+                        <div class="event-info-item">🎤 Konuşmacı: Prof. Dr. Kahan</div>
+                    </div>
+                    <p class="event-description">Kahvenin 600 yıllık tarihinden Osmanlı'nın kahvesine, günümüze kadar uzanan macera.</p>
+                    <button class="event-btn">📝 Kayıt Ol</button>
+                    <div class="capacity">🟢 15 Koltuk Kaldı</div>
+                </div>
+            </article>
+
+            <!-- Event 5 -->
+            <article class="event-card">
+                <div class="event-header">
+                    <div class="event-emoji">🌍</div>
+                    <h3 class="event-title">Fair Trade Kahve Sohbeti</h3>
+                    <span class="event-date">29 Aralık 2025</span>
+                </div>
+                <div class="event-content">
+                    <div class="event-info">
+                        <div class="event-info-item">⏰ Saat: 17:00 - 18:30</div>
+                        <div class="event-info-item">👥 Kapasite: 25 Kişi</div>
+                        <div class="event-info-item">💰 Ücretsiz Giriş</div>
+                        <div class="event-info-item">🌱 Tema: Sürdürülebilirlik</div>
+                    </div>
+                    <p class="event-description">Etiyopya'daki kahve çiftçileriyle bağlantılı sohbet. Fair trade ve sosyal sorumluluk.</p>
+                    <button class="event-btn">📝 Kayıt Ol</button>
+                    <div class="capacity">🟢 20 Koltuk Kaldı</div>
+                </div>
+            </article>
+
+            <!-- Event 6 -->
+            <article class="event-card">
+                <div class="event-header">
+                    <div class="event-emoji">🏆</div>
+                    <h3 class="event-title">Türk Kahvesi Yarışması</h3>
+                    <span class="event-date">3 Ocak 2026</span>
+                </div>
+                <div class="event-content">
+                    <div class="event-info">
+                        <div class="event-info-item">⏰ Saat: 13:00 - 16:00</div>
+                        <div class="event-info-item">👥 Kapasite: 30 Kişi</div>
+                        <div class="event-info-item">💰 Katılım: 250₺</div>
+                        <div class="event-info-item">🎁 Ödüller: 5.000₺</div>
+                    </div>
+                    <p class="event-description">En iyi Türk kahvesini hazırlayan kim? Katılarak ödül kazanma fırsatı! Saatlı ve fincan seçiminde başarılı olun.</p>
+                    <button class="event-btn">🎟️ Katıl</button>
+                    <div class="capacity">🔴 5 Koltuk Kaldı</div>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- Event Booking Modal -->
+    <div id="eventModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 15px; max-width: 500px; width: 90%; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+            <button onclick="closeEventModal()" style="float: right; background: none; border: none; font-size: 28px; cursor: pointer; color: #546e7a;">×</button>
+            <div id="eventModalContent"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-top">
+        </div>
+        <p>© 2025 Bir Fincan Hikaye | Etkinlikler</p>
+    </footer>
+
+    <script>
+        const events = {
+            1: {
+                title: "Kahve Tadım Workshopu",
+                date: "15 Aralık 2025",
+                time: "15:00 - 17:00",
+                capacity: 20,
+                available: 10,
+                price: "150₺",
+                location: "Kahve Atölyesi",
+                description: "Farklı kahve türlerini tanıyın, tadım sanatını öğrenin. Uzman barista rehberliğinde bir yolculuk.",
+                details: `
+                    <h3 style="color: #81c784; margin-bottom: 15px;">Etkinlik Detayları</h3>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>📅 Tarih:</strong> 15 Aralık 2025</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>⏰ Saat:</strong> 15:00 - 17:00</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>👥 Kapasite:</strong> 20 Kişi</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>💰 Fiyat:</strong> 150₺</p>
+                    <p style="color: #546e7a; margin-bottom: 15px;"><strong>📍 Mekan:</strong> Kahve Atölyesi</p>
+                    
+                    <h4 style="color: #81c784; margin-top: 20px; margin-bottom: 10px;">Neler Öğreneceksiniz?</h4>
+                    <ul style="color: #546e7a; margin-left: 20px; line-height: 1.8;">
+                        <li>✓ Farklı kahve türlerinin kökenleri</li>
+                        <li>✓ Tadım teknikleri ve nosez (burun)</li>
+                        <li>✓ Etiyopya, Kolombiya, Vietnam kahveleri</li>
+                        <li>✓ Kahvenin aroması ve lezzetini anlama</li>
+                        <li>✓ İçecek pairing (eşleştirme)</li>
+                    </ul>
+                    
+                    <p style="color: #81c784; font-weight: 700; margin-top: 20px;">Bu workshop'tan sonra, kahvenize bakışınız hiçbir zaman aynı olmayacak! ☕</p>
+                `
+            },
+            2: {
+                title: "Canlı Müzik Gecesi",
+                date: "18 Aralık 2025",
+                time: "20:00 - 23:00",
+                capacity: 50,
+                available: 25,
+                price: "Ücretsiz",
+                location: "Ana Mekan",
+                description: "Rahat bir akşam, kahve kokan ortam ve güzel müzik. Arkadaşlarınızı da davet edin!",
+                details: `
+                    <h3 style="color: #81c784; margin-bottom: 15px;">Müzik Gecesi Detayları</h3>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>📅 Tarih:</strong> 18 Aralık 2025</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>⏰ Saat:</strong> 20:00 - 23:00</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>🎸 Sanatçı:</strong> İsmail'in Triyosu</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>💰 Giriş:</strong> Ücretsiz</p>
+                    <p style="color: #546e7a; margin-bottom: 15px;"><strong>📍 Mekan:</strong> Ana Mekan</p>
+                    
+                    <h4 style="color: #81c784; margin-top: 20px; margin-bottom: 10px;">Program</h4>
+                    <ul style="color: #546e7a; margin-left: 20px; line-height: 1.8;">
+                        <li>✓ 20:00 - Giriş ve Kahve Servis</li>
+                        <li>✓ 20:30 - İsmail'in Triyosu Sahne Alıyor</li>
+                        <li>✓ 21:30 - Arası</li>
+                        <li>✓ 21:45 - Devam Eden Müzik Performansı</li>
+                        <li>✓ 22:30 - Son Parçalar</li>
+                    </ul>
+                    
+                    <p style="color: #81c784; font-weight: 700; margin-top: 20px;">Sevdiklerinizle güzel bir gece geçirin! Sahne arkasında da müzisyenlerle sohbet etme şansı. 🎵</p>
+                `
+            },
+            3: {
+                title: "Latte Art Atölyesi",
+                date: "22 Aralık 2025",
+                time: "14:00 - 16:00",
+                capacity: 15,
+                available: 8,
+                price: "200₺",
+                location: "Kahve Atölyesi",
+                description: "Kahvemizin üzerine sanat yapın! Kalp, yaprak ve daha ileri tasarımları öğrenin.",
+                details: `
+                    <h3 style="color: #81c784; margin-bottom: 15px;">Latte Art Atölyesi</h3>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>📅 Tarih:</strong> 22 Aralık 2025</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>⏰ Saat:</strong> 14:00 - 16:00</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>🎨 Seviye:</strong> Başlangıç</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>💰 Fiyat:</strong> 200₺</p>
+                    <p style="color: #546e7a; margin-bottom: 15px;"><strong>📍 Mekan:</strong> Kahve Atölyesi</p>
+                    
+                    <h4 style="color: #81c784; margin-top: 20px; margin-bottom: 10px;">Atölyede Neler Yapacaksınız?</h4>
+                    <ul style="color: #546e7a; margin-left: 20px; line-height: 1.8;">
+                        <li>✓ Sütü buharla çalıştırma teknikleri</li>
+                        <li>✓ Microfoam (buğu köpüğü) oluşturma</li>
+                        <li>✓ Kalp tasarımı (temel)</li>
+                        <li>✓ Yaprak tasarımı (orta seviye)</li>
+                        <li>✓ Pratik ve ipuçları</li>
+                    </ul>
+                    
+                    <p style="color: #81c784; font-weight: 700; margin-top: 20px;">Atölyeden çıkarken, kahvenizin üzerine sanat yapabileceksiniz! 🎨</p>
+                `
+            },
+            4: {
+                title: "Kahve Tarihi Konferansı",
+                date: "25 Aralık 2025",
+                time: "16:00 - 17:30",
+                capacity: 40,
+                available: 15,
+                price: "Ücretsiz",
+                location: "Konferans Salonu",
+                description: "Kahvenin 600 yıllık tarihinden Osmanlı'nın kahvesine, günümüze kadar uzanan macera.",
+                details: `
+                    <h3 style="color: #81c784; margin-bottom: 15px;">Kahve Tarihi Konferansı</h3>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>📅 Tarih:</strong> 25 Aralık 2025</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>⏰ Saat:</strong> 16:00 - 17:30</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>🎤 Konuşmacı:</strong> Prof. Dr. Kahan</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>💰 Giriş:</strong> Ücretsiz</p>
+                    <p style="color: #546e7a; margin-bottom: 15px;"><strong>📍 Mekan:</strong> Konferans Salonu</p>
+                    
+                    <h4 style="color: #81c784; margin-top: 20px; margin-bottom: 10px;">Konferans Başlıkları</h4>
+                    <ul style="color: #546e7a; margin-left: 20px; line-height: 1.8;">
+                        <li>✓ Etiyopya'dan Osmanlı'ya: Kahvenin Yolculuğu</li>
+                        <li>✓ Kahvehane Kültürü ve Toplumsal Etkileri</li>
+                        <li>✓ Türk Kahvesinin UNESCO Mirası Statüsü</li>
+                        <li>✓ Modern Kahve Kültürüne Bakış</li>
+                    </ul>
+                    
+                    <p style="color: #81c784; font-weight: 700; margin-top: 20px;">Prof. Dr. Kahan, kahvenin tarihinin en bilgili insanlarından biridir. Kesinlikle katılmalısınız! 📚</p>
+                `
+            },
+            5: {
+                title: "Fair Trade Kahve Sohbeti",
+                date: "29 Aralık 2025",
+                time: "17:00 - 18:30",
+                capacity: 25,
+                available: 20,
+                price: "Ücretsiz",
+                location: "Ana Mekan",
+                description: "Etiyopya'daki kahve çiftçileriyle bağlantılı sohbet. Fair trade ve sosyal sorumluluk.",
+                details: `
+                    <h3 style="color: #81c784; margin-bottom: 15px;">Fair Trade Kahve Sohbeti</h3>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>📅 Tarih:</strong> 29 Aralık 2025</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>⏰ Saat:</strong> 17:00 - 18:30</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>🌱 Tema:</strong> Sürdürülebilirlik</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>💰 Giriş:</strong> Ücretsiz</p>
+                    <p style="color: #546e7a; margin-bottom: 15px;"><strong>📍 Mekan:</strong> Ana Mekan</p>
+                    
+                    <h4 style="color: #81c784; margin-top: 20px; margin-bottom: 10px;">Sohbet Konuları</h4>
+                    <ul style="color: #546e7a; margin-left: 20px; line-height: 1.8;">
+                        <li>✓ Fair Trade nedir ve neden önemlidir?</li>
+                        <li>✓ Etiyopya'daki kahve çiftçilerinin hikayesi</li>
+                        <li>✓ Organik ve Shadowgrow kahve yöntemleri</li>
+                        <li>✓ Tüketicinin rolü ve sorumlulukları</li>
+                    </ul>
+                    
+                    <p style="color: #81c784; font-weight: 700; margin-top: 20px;">Kahvenizi seçerken bilinçli davranın. Her fincan, birinin yaşamını değiştirebilir! 🌍</p>
+                `
+            },
+            6: {
+                title: "Türk Kahvesi Yarışması",
+                date: "3 Ocak 2026",
+                time: "13:00 - 16:00",
+                capacity: 30,
+                available: 5,
+                price: "250₺",
+                location: "Ana Mekan",
+                description: "En iyi Türk kahvesini hazırlayan kim? Katılarak ödül kazanma fırsatı!",
+                details: `
+                    <h3 style="color: #81c784; margin-bottom: 15px;">Türk Kahvesi Yarışması</h3>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>📅 Tarih:</strong> 3 Ocak 2026</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>⏰ Saat:</strong> 13:00 - 16:00</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>🏆 Toplam Ödüller:</strong> 5.000₺</p>
+                    <p style="color: #546e7a; margin-bottom: 10px;"><strong>💰 Katılım Ücreti:</strong> 250₺</p>
+                    <p style="color: #546e7a; margin-bottom: 15px;"><strong>📍 Mekan:</strong> Ana Mekan</p>
+                    
+                    <h4 style="color: #81c784; margin-top: 20px; margin-bottom: 10px;">Yarışma Kuralları</h4>
+                    <ul style="color: #546e7a; margin-left: 20px; line-height: 1.8;">
+                        <li>✓ 1. Tur: Sihhat ve lezzet (7 dakika)</li>
+                        <li>✓ 2. Tur: Finalde kalanlara özel sınav (5 dakika)</li>
+                        <li>✓ 3. Tur: Üçüncü tur (final)</li>
+                        <li>✓ Jüri: Seçilmiş Türk kahvesi ustalarından oluşmaktadır</li>
+                    </ul>
+                    
+                    <h4 style="color: #81c784; margin-top: 20px; margin-bottom: 10px;">Ödüller</h4>
+                    <ul style="color: #546e7a; margin-left: 20px; line-height: 1.8;">
+                        <li>🥇 1. Yer: 2.500₺</li>
+                        <li>🥈 2. Yer: 1.500₺</li>
+                        <li>🥉 3. Yer: 1.000₺</li>
+                    </ul>
+                    
+                    <p style="color: #81c784; font-weight: 700; margin-top: 20px;">Türk kahvesini severseniz, bu sizin yarışmanız! Katılın ve kazanın! 🏆</p>
+                `
+            }
+        };
+
+        function openEventModal(id) {
+            const event = events[id];
+            if (!event) return;
+            
+            const modal = document.getElementById('eventModal');
+            const modalContent = document.getElementById('eventModalContent');
+            
+            let bookingBtn = '';
+            if (event.price === "Ücretsiz") {
+                bookingBtn = '<button onclick="bookEvent(' + id + ')" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #81c784, #66bb6a); color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 20px; transition: all 0.3s ease;" onmouseover="this.style.transform=\'translateY(-3px)\';" onmouseout="this.style.transform=\'translateY(0)\';">📝 Kayıt Ol</button>';
+            } else {
+                bookingBtn = '<button onclick="bookEvent(' + id + ')" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #81c784, #66bb6a); color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 20px; transition: all 0.3s ease;" onmouseover="this.style.transform=\'translateY(-3px)\';" onmouseout="this.style.transform=\'translateY(0)\';">🎟️ Bilet Al</button>';
+            }
+            
+            modalContent.innerHTML = `
+                <h2 style="color: #2f3e46; margin-bottom: 20px;">${event.title}</h2>
+                ${event.details}
+                ${bookingBtn}
+            `;
+            
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function bookEvent(id) {
+            const event = events[id];
+            alert(`✅ ${event.title}\n\n${event.date} - ${event.time}\n\nBiletiniz için iletişim@birfincankahve.com adresine e-posta gönderin veya 0212 XXX XX XX numarasını arayın.`);
+            closeEventModal();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('eventModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEventModal();
+            }
+        });
+
+        // Update event buttons
+        document.querySelectorAll('.event-btn').forEach((btn, index) => {
+            btn.onclick = function(e) {
+                e.preventDefault();
+                openEventModal(index + 1);
+            };
+        });
+    </script>
+
+    <script src="chatbot.js"></script>
+</body>
+</html>

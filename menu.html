@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bir Fincan Kahve - Menü</title>
+    <meta name="description" content="Bir Fincan Kahve menüsünde sıcak ve soğuk kahveler, tatlılar ve atıştırmalıklar sizi bekliyor.">
+    <link rel="stylesheet" href="StyleSheet.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+
+    <!-- 🎬 Arka Plan Videosu -->
+    <video autoplay muted loop class="bg-video">
+        <source src="vecteezy_pouring-milk-into-a-cup-of-coffee-creating-a-swirling_65856236.mp4" type="video/mp4">
+        Tarayıcınız video etiketini desteklemiyor.
+    </video>
+
+    <!-- 🔝 Üst Menü -->
+    <header>
+        <h1>☕ Menü</h1>
+        <nav aria-label="Ana navigasyon">
+            <ul>
+                <li><a href="index.html">Ana Sayfa</a></li>
+                <li><a href="menu.html" class="aktif">Menü</a></li>
+                <li><a href="hakkimizda.html">Hakkımızda</a></li>
+                <li><a href="iletisim.html">İletişim</a></li>
+                <li class="dropdown">
+                    <button class="dropdown-btn">📌 DAHA FAZLA ▼</button>
+                    <div class="dropdown-content">
+                        <a href="blog.html">📚 Blog & Hikayeler</a>
+                        <a href="etkinlikler.html">🎉 Etkinlikler</a>
+                        <a href="galeri.html">🖼️ Galeri</a>
+                        <a href="loyalty.html">☕ Kahve Kartı</a>
+                        <a href="shop.html">🛍️ Shop</a>
+                    </div>
+                </li>
+                <li class="auth-item"><a href="giris.html" class="auth-link">Giriş / Üye Ol</a></li>            </ul>
+        </nav>
+    </header>
+
+    <!-- 📋 Menü İçeriği -->
+    <main>
+
+        <section class="menu-section">
+            <h2 class="menu-toggle" onclick="toggleMenu('sicak')">☕ Sıcak Kahveler</h2>
+            <div id="sicak" class="menu-content">
+                <!-- Expanded sıcak kahveler -->
+                <div class="menu-item">
+                    <img src="espresso.jpg" alt="Espresso">
+                    <h3>Espresso</h3>
+                    <p class="desc">Konsantre, zengin aromalı tek shot espresso.</p>
+                    <p class="price">₺45</p>
+                </div>
+                <div class="menu-item">
+                    <img src="mainbanner-ristretto.webp" alt="Ristretto">
+                    <h3>Ristretto</h3>
+                    <p class="desc">Daha kısa çekim, yoğun tadı sevenler için.</p>
+                    <p class="price">₺48</p>
+                </div>
+                <div class="menu-item">
+                    <img src="Macchiato-Tarifi-Macchiato-Nasil-Yapilir-edited.jpg" alt="Macchiato">
+                    <h3>Macchiato</h3>
+                    <p class="desc">Espresso üzerine az köpük — dengeli tat.</p>
+                    <p class="price">₺50</p>
+                </div>
+                <div class="menu-item">
+                    <img src="cappuccino.jpg" alt="Cappuccino">
+                    <h3>Cappuccino</h3>
+                    <p class="desc">Klasik köpük, kakao serpiştirilmiş.</p>
+                    <p class="price">₺55</p>
+                </div>
+                <div class="menu-item">
+                    <img src="latte.jpg" alt="Latte">
+                    <h3>Latte</h3>
+                    <p class="desc">Yumuşak süt dengesiyle kremamsı tat.</p>
+                    <p class="price">₺60</p>
+                </div>
+                <div class="menu-item">
+                    <img src="mocha.jpg" alt="Mocha">
+                    <h3>Mocha</h3>
+                    <p class="desc">Çikolata ve espresso buluşması.</p>
+                    <p class="price">₺65</p>
+                </div>
+                <div class="menu-item">
+                    <img src="amercano.webp" alt="Americano">
+                    <h3>Americano</h3>
+                    <p class="desc">Espresso üzerine sıcak su — hafif ve uzun.</p>
+                    <p class="price">₺45</p>
+                </div>
+                <div class="menu-item">
+                    <img src="flat white.webp" alt="Flat White">
+                    <h3>Flat White</h3>
+                    <p class="desc">Mikro köpüklü süt ile yoğun espresso hissi.</p>
+                    <p class="price">₺62</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-section">
+            <h2 class="menu-toggle" onclick="toggleMenu('ozel')">✨ Özel İçecekler</h2>
+            <div id="ozel" class="menu-content">
+                <div class="menu-item">
+                    <img src="house blend.webp" alt="House Blend">
+                    <h3>House Blend</h3>
+                    <p class="desc">Kendimize özel harman — dengeli, aromatik.</p>
+                    <p class="price">₺68</p>
+                </div>
+                <div class="menu-item">
+                    <img src="special latte.webp" alt="Spiced Latte">
+                    <h3>Spiced Latte</h3>
+                    <p class="desc">Tarçın, kakule ve vanilya notalarıyla.</p>
+                    <p class="price">₺72</p>
+                </div>
+                <div class="menu-item">
+                    <img src="honey cortado.webp" alt="Honey Cortado">
+                    <h3>Honey Cortado</h3>
+                    <p class="desc">Bal ile tatlandırılmış kısa sütlü espresso.</p>
+                    <p class="price">₺70</p>
+                </div>
+                <div class="menu-item">
+                    <img src="pumpkin spice latte.webp" alt="Seasonal Special">
+                    <h3>Sezon Özel</h3>
+                    <p class="desc">Mevsime özel seçkin tarif — baristaya sorun.</p>
+                    <p class="price">₺75</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-section">
+            <h2 class="menu-toggle" onclick="toggleMenu('cay')">🍵 Çaylar & Bitkisel</h2>
+            <div id="cay" class="menu-content">
+                <div class="menu-item">
+                    <img src="ingiliz çayı.webp" alt="English Breakfast">
+                    <h3>English Breakfast</h3>
+                    <p class="desc">Geleneksel demleme siyah çay.</p>
+                    <p class="price">₺28</p>
+                </div>
+                <div class="menu-item">
+                    <img src="yeşil çay.webp" alt="Yeşil Çay">
+                    <h3>Yeşil Çay</h3>
+                    <p class="desc">Saf yeşil çay — sağlıklı ve ferahlatıcı.</p>
+                    <p class="price">₺30</p>
+                </div>
+                <div class="menu-item">
+                    <img src="bitkisel çay.webp" alt="Bitkisel Karışım">
+                    <h3>Bitkisel Karışım</h3>
+                    <p class="desc">Nane, papatya veya ıhlamur seçenekleri.</p>
+                    <p class="price">₺32</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-section">
+            <h2 class="menu-toggle" onclick="toggleMenu('soguk')">🧊 Soğuk Kahveler</h2>
+            <div id="soguk" class="menu-content">
+                <!-- Expanded soğuk kahveler -->
+                <div class="menu-item">
+                    <img src="ıcedlatte.jpg" alt="Iced Latte">
+                    <h3>Iced Latte</h3>
+                    <p class="desc">Buzlu süt, hafif espresso dokunuşu.</p>
+                    <p class="price">₺60</p>
+                </div>
+                <div class="menu-item">
+                    <img src="cold brew.jpg" alt="Cold Brew">
+                    <h3>Cold Brew</h3>
+                    <p class="desc">Soğuk demleme, yumuşak ve az asidik.</p>
+                    <p class="price">₺70</p>
+                </div>
+                <div class="menu-item">
+                    <img src="nitro cold brew.webp" alt="Nitro Cold Brew">
+                    <h3>Nitro Cold Brew</h3>
+                    <p class="desc">Gazlı, kremamsı ve pürüzsüz.</p>
+                    <p class="price">₺80</p>
+                </div>
+                <div class="menu-item">
+                    <img src="ıced caramel.jpg" alt="Iced Caramel Macchiato">
+                    <h3>Iced Caramel Macchiato</h3>
+                    <p class="desc">Karamele batırılmış, tatlı ve serinletici.</p>
+                    <p class="price">₺75</p>
+                </div>
+                <div class="menu-item">
+                    <img src="frappe.webp" alt="Frappuccino">
+                    <h3>Frappé / Frappuccino</h3>
+                    <p class="desc">Buzlu blend, çeşitli aromalarla.</p>
+                    <p class="price">₺68</p>
+                </div>
+                <div class="menu-item">
+                    <img src="affogato.webp" alt="Affogato">
+                    <h3>Affogato</h3>
+                    <p class="desc">Dondurma + espresso — tatlı bir kaçamak.</p>
+                    <p class="price">₺72</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-section">
+            <h2 class="menu-toggle" onclick="toggleMenu('tatli')">🍰 Tatlılar</h2>
+            <div id="tatli" class="menu-content">
+                <div class="menu-item">
+                    <img src="Tiramisu.jpg" alt="Tiramisu">
+                    <h3>Tiramisu</h3>
+                    <p class="price">₺55</p>
+                </div>
+                <div class="menu-item">
+                    <img src="Cheesecake.jpg" alt="Cheesecake">
+                    <h3>Cheesecake</h3>
+                    <p class="price">₺60</p>
+                </div>
+                <div class="menu-item">
+                    <img src="Brownie.jpg" alt="Brownie">
+                    <h3>Brownie</h3>
+                    <p class="price">₺50</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-section">
+            <h2 class="menu-toggle" onclick="toggleMenu('atis')">🥐 Atıştırmalıklar</h2>
+            <div id="atis" class="menu-content">
+                <div class="menu-item">
+                    <img src="sandwich-6812863_1280.jpg" alt="Sandviç">
+                    <h3>Sandviç</h3>
+                    <p class="price">₺45</p>
+                </div>
+                <div class="menu-item">
+                    <img src="bowl-7808049_1280.jpg" alt="Poğaça">
+                    <h3>Poğaça</h3>
+                    <p class="price">₺30</p>
+                </div>
+                <div class="menu-item">
+                    <img src="salad-374173_1280.jpg" alt="Salata">
+                    <h3>Salata</h3>
+                    <p class="price">₺40</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ⚙️ JS -->
+    <footer>
+        <p>© 2025 Bir Fincan Hikaye | Afiyet Olsun ☕</p>
+    </footer>
+
+    <script>
+        function toggleMenu(id) {
+            const section = document.getElementById(id);
+            section.classList.toggle('aktif');
+        }
+    </script>
+
+    <script src="chatbot.js"></script>
+</body>
+</html>
